@@ -445,6 +445,8 @@ template:
         # macro is the macro used from easy_time.jina.
         # kwargs are the arguments used by name, e.g. if the macro uses month, day as inputs
         # kwargs will be set to month: #, day: #.
+        # start and end can also take an offset (timedelta arguments, e.g. days: 1),
+        # added to the macro's date. An end before its start runs into the next year.
 
         valentines:
           event:
@@ -521,26 +523,24 @@ template:
           after:
             days: 1
 
+        # Thanksgiving through Thanksgiving Day (the 4th Thursday), then Christmas.
         thanksgiving:
           start:
             macro: month_day
             kwargs:
               month: 11
               day: 2
-          end:
+          end: &day_after_thanksgiving
             macro: month_week_day
             kwargs:
               month: 11
               week: 4
-              weekday: 6
+              weekday: 4
+            offset:
+              days: 1
 
         christmas:
-          start:
-            macro: month_week_day
-            kwargs:
-              month: 11
-              week: 4
-              weekday: 7
+          start: *day_after_thanksgiving
           end:
             macro: month_day
             kwargs:
@@ -552,26 +552,40 @@ template:
         {%- if override == 'automatic' %}
           {%- import 'easy_time.jinja' as easy_time %}
           {%- set dflt = {'minutes': 0 } %}
-          {%- set ns = namespace(events=[], found='no_holiday') %}
+          {%- set today = now().date() %}
+          {#-
+            Each holiday is on from its start up to (not including) its end:
+            an event's date less 'before' to it plus 'after', or start to end
+            (each plus its 'offset'). An end before its start runs into the next
+            year. When several are on, the one that started last wins, so a
+            short holiday inside a long one (Veterans Day in Thanksgiving)
+            takes over and then hands back.
+          #}
+          {%- set ns = namespace(found='no_holiday', since=none) %}
           {%- for holiday, items in holidays.items() %}
             {%- set event = items.get('event') %}
             {%- set start = items.get('start') %}
             {%- set end = items.get('end') %}
-            {%- if event %}
-              {%- set e = easy_time[event['macro']](**event.get('kwargs', {})) | as_datetime | as_local %}
-              {%- set b = timedelta(**items.get('before', dflt)) %}
-              {%- set a = timedelta(**items.get('after', dflt)) %}
-              {%- set ns.events = ns.events + [ (holiday, e - b), ('no_holiday', e + a) ] %}
-            {%- elif start and end %}
-              {%- set s = easy_time[start['macro']](**start.get('kwargs', {})) | as_datetime | as_local %}
-              {%- set e = easy_time[end['macro']](**end.get('kwargs', {})) | as_datetime | as_local %}
-              {%- set ns.events = ns.events + [ (holiday, s), ('no_holiday', e) ] %}
-            {%- endif %}
-          {%- endfor %}
-  
-          {%- for event, dt in ns.events | sort(attribute='1') %}
-            {%- if dt.date() <= now().date() %}
-              {%- set ns.found = event %}
+            {%- if event or (start and end) %}
+              {%- if event %}
+                {%- set e = easy_time[event['macro']](**event.get('kwargs', {})) | as_datetime | as_local %}
+                {%- set s = (e - timedelta(**items.get('before', dflt))).date() %}
+                {%- set e = (e + timedelta(**items.get('after', dflt))).date() %}
+              {%- else %}
+                {%- set s = ((easy_time[start['macro']](**start.get('kwargs', {})) | as_datetime | as_local) + timedelta(**start.get('offset', dflt))).date() %}
+                {%- set e = ((easy_time[end['macro']](**end.get('kwargs', {})) | as_datetime | as_local) + timedelta(**end.get('offset', dflt))).date() %}
+              {%- endif %}
+              {%- if s <= e %}
+                {%- set on = s <= today < e %}
+              {%- else %}
+                {%- set on = today >= s or today < e %}
+                {#- In January it started last year. #}
+                {%- set s = s.replace(year=s.year - 1) if today < e else s %}
+              {%- endif %}
+              {%- if on and (ns.since is none or s >= ns.since) %}
+                {%- set ns.found = holiday %}
+                {%- set ns.since = s %}
+              {%- endif %}
             {%- endif %}
           {%- endfor %}
           {{ ns.found }}
