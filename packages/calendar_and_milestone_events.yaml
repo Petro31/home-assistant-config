@@ -115,7 +115,7 @@ script:
         message: >
           {{ card.secondary | default('Unknown') }}
         image: >
-          {{ card.picture | default('local/images/home.jpg') }}
+          {{ card.picture | default('/local/images/calendar.png') }}
     sequence:
     - action: script.notify
       data: "{{ service_data }}"
@@ -196,14 +196,14 @@ template:
             {
                'find': 'disney',
                'category': 'vacation',
-               'picture': 'local\\images\\disney_vacation.png',
+               'picture': '/local/images/disney_vacation.png',
                'badge_color': '#000000',
                'badge_icon': 'fapro:mickey'
             },
             {
                'find': 'vacation',
                'category': 'vacation',
-               'picture': 'local\\images\\vacation.png',
+               'picture': '/local/images/vacation.png',
                'badge_color': 'rgba(0,0,0,0)',
                'badge_icon': 'mdi:white-balance-sunny',
                '--icon-color': '#FDB813'
@@ -211,56 +211,56 @@ template:
             {
                'find': 'ultra',
                'category': 'race',
-               'picture': 'local\\images\\ultra.png',
+               'picture': '/local/images/ultra.png',
                'badge_color': '#000000',
                'badge_icon': 'mdi:run-fast'
             },
             {
                'find': 'trifecta',
                'category': 'race',
-               'picture': 'local\\images\\trifecta.png',
+               'picture': '/local/images/trifecta.png',
                'badge_color': '#000000',
                'badge_icon': 'mdi:run-fast'
             },
             {
                'find': 'beast',
                'category': 'race',
-               'picture': 'local\\images\\beast.png',
+               'picture': '/local/images/beast.png',
                'badge_color': '#000000',
                'badge_icon': 'mdi:run-fast'
             },
             {
                'find': 'super',
                'category': 'race',
-               'picture': 'local\\images\\super.png',
+               'picture': '/local/images/super.png',
                'badge_color': '#000000',
                'badge_icon': 'mdi:run-fast'
             },
             {
                'find': 'sprint',
                'category': 'race',
-               'picture': 'local\\images\\sprint.png',
+               'picture': '/local/images/sprint.png',
                'badge_color': '#000000',
                'badge_icon': 'mdi:run-fast'
             },
             {
                'find': 'trail',
                'category': 'race',
-               'picture': 'local\\images\\mountains.png',
+               'picture': '/local/images/mountains.png',
                'badge_color': '#4b371c',
                'badge_icon': 'mdi:run-fast'
             },
             {
                'find': 'marathon|half',
                'category': 'race',
-               'picture': 'local\\images\\road.png',
+               'picture': '/local/images/road.png',
                'badge_color': None,
                'badge_icon': 'mdi:run-fast'
             },
             {
                'find': 'conference',
                'category': 'work',
-               'picture': 'local\\images\\expo.png',
+               'picture': '/local/images/expo.png',
                'badge_color': '#000000',
                'badge_icon': 'mdi:briefcase',
                '--icon-color': 'orange',
@@ -268,14 +268,14 @@ template:
             {
                'find': 'party',
                'category': 'party',
-               'picture': 'local\\images\\party.png',
+               'picture': '/local/images/party.png',
                'badge_color': None,
                'badge_icon': 'mdi:party-popper'
             },
             {
                'find': 'birthday',
                'category': 'party',
-               'picture': 'local\\images\\party.png',
+               'picture': '/local/images/party.png',
                'badge_color': '#024CB0',
                'badge_icon': 'mdi:cake-variant',
                '--icon-color': 'silver',
@@ -283,7 +283,7 @@ template:
             {
                'find': 'camping',
                'category': 'party',
-               'picture': 'local\\images\\camping.png',
+               'picture': '/local/images/camping.png',
                'badge_color': 'rgba(0,0,0,0)',
                'badge_icon': 'mdi:weather-night',
                '--icon-color': '#F6F1D5'
@@ -291,7 +291,7 @@ template:
             {
                'find': 'wedding',
                'category': 'party',
-               'picture': 'local\\images\\wedding.png',
+               'picture': '/local/images/wedding.png',
                'badge_color': 'silver',
                'badge_icon': 'mdi:bell',
                '--icon-color': 'gold',
@@ -299,7 +299,7 @@ template:
             {
                'find': 'cruise',
                'category': 'vacation',
-               'picture': 'local\\images\\cruise.png',
+               'picture': '/local/images/cruise.png',
                'badge_color': 'rgba(0,0,0,0)',
                'badge_icon': 'mdi:ferry',
                '--icon-color': '#FDB813'
@@ -307,14 +307,14 @@ template:
             {
                'find': '_christmas_party',
                'category': 'party',
-               'picture': 'local\\images\\christmas_party.png',
+               'picture': '/local/images/christmas_party.png',
                'badge_color': '#c54245',
                'badge_icon': 'mdi:pine-tree'
             },
             {
                'find': '_halloween_party',
                'category': 'party',
-               'picture': 'local\\images\\halloween_party.png',
+               'picture': '/local/images/halloween_party.png',
                'badge_color': '#9119b3',
                'badge_icon': 'mdi:halloween',
                '--icon-color': 'black'
@@ -328,7 +328,7 @@ template:
         {% if gathered.events %}
           {% for event in gathered.events %}
             {% set inspect = event.summary.lower() %}
-            {% set found = namespace(value={'picture': 'local\\images\\home_transparent_6.png', 'badge_icon': 'mdi:calendar-question', 'badge_color': 'rgba(0, 0, 0, 0)'}) %}
+            {% set found = namespace(value={'picture': '/local/images/calendar.png', 'badge_icon': 'mdi:calendar-question', 'badge_color': 'rgba(0, 0, 0, 0)'}) %}
             {% for i in info if inspect is search(i.find) %}
               {% set found.value = i %}{% break %}
             {% endfor %}
