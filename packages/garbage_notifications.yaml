@@ -103,7 +103,7 @@ automation:
     notify: >
       {{ mobile_app.get(trigger.entity_id) }}
     person: >
-      {{ people.get(trigger.entity_id, "person.not_real") }}
+      {{ people.get(trigger.entity_id, '') }}
     is_home: >
       {{ is_state(person, 'home') }}
   conditions:
