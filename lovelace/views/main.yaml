@@ -5,8 +5,8 @@
 #   - !include ['file.yaml', <the variables, a mapping piped through tojson>]
 # JSON is valid YAML, so no indentation bookkeeping is needed. Macros return
 # JSON too; decode it with fromjson.
-{%- from '/config/lovelace_v2/data/home.jinja' import main_buttons, people, quick_actions, home_corner, count_rules, groups, home_sensors, household, house, home_remote, home_holiday, home_events, person_zones %}
-{%- set dashboard = '/ui-home-v2' %}
+{%- from '/config/lovelace/data/home.jinja' import main_buttons, people, quick_actions, home_corner, count_rules, groups, home_sensors, household, house, home_remote, home_holiday, home_events, person_zones %}
+{%- set dashboard = '/ui-home' %}
 
 {#- A view path from a name: lowercase, spaces to underscores. #}
 {%- macro slug(name) %}{{ name | lower | replace(' ', '_') }}{% endmacro %}

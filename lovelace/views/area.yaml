@@ -12,7 +12,7 @@
 # Variables:
 #   name, icon, path, back_path
 #   area    the area from data/home.jinja
-{%- from '/config/lovelace_v2/data/home.jinja' import groups, on_off_exclude %}
+{%- from '/config/lovelace/data/home.jinja' import groups, on_off_exclude %}
 {%- set sections = [
   ('Lights', 'lights'),
   ('Fans', 'fans'),

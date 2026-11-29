@@ -3,7 +3,7 @@
 # or unavailable), for the Batteries card on the Status v2 dashboard. Each
 # lists the batteries it counts in its entity_id attribute.
 #
-# The battery list matches 'batteries' in lovelace_v2/data/status.jinja
+# The battery list matches 'batteries' in lovelace/data/status.jinja
 # (which also names them); keep the two in step. Phones, the iPad, the
 # Roomba and the UPS are left out.
 #

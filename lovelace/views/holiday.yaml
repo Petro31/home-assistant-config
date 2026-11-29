@@ -6,7 +6,7 @@
 # features come from tile_features in data/home.jinja (or the domain default).
 # Variables:
 #   name, icon, path, back_path (no badges)
-{%- from '/config/lovelace_v2/data/home.jinja' import home_holiday %}
+{%- from '/config/lovelace/data/home.jinja' import home_holiday %}
 title: {{ name | tojson }}
 path: {{ path }}
 icon: {{ icon }}

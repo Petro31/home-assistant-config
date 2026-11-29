@@ -49,12 +49,12 @@ New features go in `packages/` (see `packages/leak_detection.yaml` for the curre
 
 `lovelace.yaml` defines two YAML-mode dashboards. HA reads that list only at startup, and the UI can't edit YAML-mode dashboards, so changing a dashboard's title, icon, sidebar or admin settings means editing `lovelace.yaml` and restarting.
 
-- `ui-home-v2.yaml`: **Home**, the system default dashboard (set in the UI; stored by HA, not in this repo). See [Home v2](#home-v2) below.
+- `ui-home.yaml`: **Home**, the system default dashboard (set in the UI; stored by HA, not in this repo). See [Home v2](#home-v2) below.
 - `ui-status.yaml`: **Status** (admin-only), at `/ui-status/`. See [Status v2](#status-v2) below.
 
-Both are built from `lovelace_v2/`: `data/` (the dashboards' data as Jinja literals), `views/` and `cards/`. The legacy Home dashboard (`ui-home.yaml`) was removed on 2026-11-29. Its `lovelace/` folder is gone. The `custom:button-card` templates that the copied Remote and Remote Settings views include are in `lovelace_v2/cards/remote/`. `www/community/` is git-ignored.
+Both are built from `lovelace/`: `data/` (the dashboards' data as Jinja literals), `views/` and `cards/`. The legacy Home dashboard and its `lovelace/` folder were removed on 2026-11-29, and `lovelace_v2/` was then renamed to `lovelace/`. The `custom:button-card` templates that the copied Remote and Remote Settings views include are in `lovelace/cards/remote/`. `www/community/` is git-ignored.
 
-- Files whose first line is `# lovelace_gen` are rendered as Jinja by the `lovelace_gen` custom component ([docs and source](https://github.com/thomasloven/hass-lovelace_gen)) before YAML parsing. Fragments are included with variables via the list form of `!include`, filename first, then the variables as one mapping (in `lovelace_v2/`, a Jinja mapping piped through `tojson`, which is valid YAML):
+- Files whose first line is `# lovelace_gen` are rendered as Jinja by the `lovelace_gen` custom component ([docs and source](https://github.com/thomasloven/hass-lovelace_gen)) before YAML parsing. Fragments are included with variables via the list form of `!include`, filename first, then the variables as one mapping (in `lovelace/`, a Jinja mapping piped through `tojson`, which is valid YAML):
   ```yaml
   - !include ['../cards/tile.yaml', {{ {'entity': 'light.kitchen'} | tojson }}]
   ```
@@ -65,27 +65,27 @@ Both are built from `lovelace_v2/`: `data/` (the dashboards' data as Jinja liter
   - `item.update`, `item.items`, `item.values` and other dict method names resolve to the dict's method, not its key; use `item['update']` or `item.get('update')`.
   - Values under `lovelace_gen:` in `configuration.yaml` are available as `_global` (currently empty here).
   - `!file /local/x.js` appends a random version to bust browser caches.
-  - Don't put the `# lovelace_gen` header in the top-level dashboard files (`ui-home-v2.yaml`, `ui-status.yaml`), only in files they include.
+  - Don't put the `# lovelace_gen` header in the top-level dashboard files (`ui-home.yaml`, `ui-status.yaml`), only in files they include.
 - To pick up template edits, use **Refresh** from the dashboard's three-dot menu. Changes to `lovelace.yaml` or the `lovelace_gen:` config need an HA restart.
 
 ### Home v2
 
-`ui-home-v2.yaml` (titled Home, at `/ui-home-v2/`) is the rebuild of the legacy Home dashboard in `lovelace_v2/`, using built-in cards, Mushroom, UIX and the Room Summary Card. `lovelace_v2/data/home.jinja` holds the data and `lovelace_v2/views/main.yaml` builds the views. Home has person cards (`lovelace_v2/cards/person.yaml`; each opens the person's subview, and its location icon their map subview) and summary cards (`lovelace_v2/cards/room.yaml`) atop the Household window: the house (opens Areas; its lock and laundry icons open the Doors and Laundry subviews), the remote (opens the Remote subview, a copy of the legacy view whose cog opens Remote Settings; its music icon opens the Music subview), the holiday (opens the Holiday subview) and events (opens the Events subview; its icons open the Drinks, Irrigation and This Week subviews).
+`ui-home.yaml` (titled Home, at `/ui-home/`) is the rebuild of the legacy Home dashboard in `lovelace/`, using built-in cards, Mushroom, UIX and the Room Summary Card. `lovelace/data/home.jinja` holds the data and `lovelace/views/main.yaml` builds the views. Home has person cards (`lovelace/cards/person.yaml`; each opens the person's subview, and its location icon their map subview) and summary cards (`lovelace/cards/room.yaml`) atop the Household window: the house (opens Areas; its lock and laundry icons open the Doors and Laundry subviews), the remote (opens the Remote subview, a copy of the legacy view whose cog opens Remote Settings; its music icon opens the Music subview), the holiday (opens the Holiday subview) and events (opens the Events subview; its icons open the Drinks, Irrigation and This Week subviews).
 
 To do:
 - [ ] Plants: figure out what to do with it. Since the Home button grid was removed, no summary card links to the Plants button, and it has no v2 view (the legacy Plants view went with the legacy dashboard), so v2 has no way to reach it.
-- [ ] Fully remove custom button-card from v2. It still comes in through the copied legacy views: Remote and Remote Settings (`lovelace_v2/cards/remote/`). Echos and Events were rebuilt as sections views on 2026-11-29, and the Drinks header became a Picture Elements card on `image.drink_picture` (`packages/drink_tracker.yaml`).
-- [ ] Recreate the running program dashboard: the This Week subview (`lovelace_v2/views/this_week.yaml`, a copy of the legacy view; data from `packages/running_training_programs.yaml`) in the v2 style.
+- [ ] Fully remove custom button-card from v2. It still comes in through the copied legacy views: Remote and Remote Settings (`lovelace/cards/remote/`). Echos and Events were rebuilt as sections views on 2026-11-29, and the Drinks header became a Picture Elements card on `image.drink_picture` (`packages/drink_tracker.yaml`).
+- [ ] Recreate the running program dashboard: the This Week subview (`lovelace/views/this_week.yaml`, a copy of the legacy view; data from `packages/running_training_programs.yaml`) in the v2 style.
 
 ### Status v2
 
-`ui-status.yaml` (titled Status, admin-only, at `/ui-status/`) replaced the legacy Status dashboard. `lovelace_v2/data/status.jinja` holds the data (`status_groups`, `esphome_nodes`, `batteries`; its header documents each card's keys) and `lovelace_v2/views/status.yaml` builds the views, all through `lovelace_v2/views/status_page.yaml`. The Status view has Servers, Network and Devices sections of Room Summary Cards (`lovelace_v2/cards/device.yaml`): the device's picture (`image_fit` and `image_scale` through UIX) or its icon, its tracker and update as small icons, and chosen sensors as stats. Each card opens a subview of tiles that show only the entity's own name, plus a 24-hour history graph. ESPHome has a section per node. Batteries has a section per area, with a Low or dead list on top; its card's counts come from `packages/battery_status.yaml`, whose battery list must match `batteries` in `status.jinja`.
+`ui-status.yaml` (titled Status, admin-only, at `/ui-status/`) replaced the legacy Status dashboard. `lovelace/data/status.jinja` holds the data (`status_groups`, `esphome_nodes`, `batteries`; its header documents each card's keys) and `lovelace/views/status.yaml` builds the views, all through `lovelace/views/status_page.yaml`. The Status view has Servers, Network and Devices sections of Room Summary Cards (`lovelace/cards/device.yaml`): the device's picture (`image_fit` and `image_scale` through UIX) or its icon, its tracker and update as small icons, and chosen sensors as stats. Each card opens a subview of tiles that show only the entity's own name, plus a 24-hour history graph. ESPHome has a section per node. Batteries has a section per area, with a Low or dead list on top; its card's counts come from `packages/battery_status.yaml`, whose battery list must match `batteries` in `status.jinja`.
 
 ## Custom integrations
 
 `custom_components/` is **git-ignored**: changes there are not versioned in this repo. Several of these are the owner's own projects with separate upstream repos. Make real fixes there, not here.
 
-- Owner-maintained: `door_buddy`, `harmony_helper`, `multizone_controller` (upstream repos listed in `CLAUDE.local.md`). Their YAML config is in `packages/doors.yaml`, `packages/living_room/living_room_harmony.yaml`, and (multizone_controller) `packages/living_room/living_room_yamaha.yaml` / `packages/basement_yamaha.yaml`. Dashboard and remote templates (`custom_templates/harmony.jinja`, `lovelace_v2/cards/remote/`) depend on harmony_helper entities.
+- Owner-maintained: `door_buddy`, `harmony_helper`, `multizone_controller` (upstream repos listed in `CLAUDE.local.md`). Their YAML config is in `packages/doors.yaml`, `packages/living_room/living_room_harmony.yaml`, and (multizone_controller) `packages/living_room/living_room_yamaha.yaml` / `packages/basement_yamaha.yaml`. Dashboard and remote templates (`custom_templates/harmony.jinja`, `lovelace/cards/remote/`) depend on harmony_helper entities.
 - Third-party (HACS): `lovelace_gen`, `custom_icons`, `ge_home`, `pirateweather`, `spook`, `toyota_na`. Spook raises repairs for references to missing entities and services, so renaming or removing an entity usually means updating every reference to it.
 
 ## ESPHome

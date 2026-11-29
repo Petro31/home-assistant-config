@@ -1,3 +1,0 @@
-title: Home
-
-views: !include lovelace_v2/views/main.yaml

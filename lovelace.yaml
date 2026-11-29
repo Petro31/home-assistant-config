@@ -69,9 +69,9 @@ dashboards:
     require_admin: true
     filename: ui-status.yaml
 
-  ui-home-v2:
+  ui-home:
     mode: yaml
     title: Home
     icon: mdi:home
     show_in_sidebar: true
-    filename: ui-home-v2.yaml
+    filename: ui-home.yaml

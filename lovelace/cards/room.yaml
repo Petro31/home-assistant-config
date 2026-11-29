@@ -35,7 +35,7 @@
 #   area             an area from data/home.jinja (or the house)
 #   navigation_path  where the card goes (its subview)
 #   card_options     optional card options merged in last (size, styles)
-{%- from '/config/lovelace_v2/data/home.jinja' import count_rules, groups %}
+{%- from '/config/lovelace/data/home.jinja' import count_rules, groups %}
 {%- set go = {'action': 'navigate', 'navigation_path': navigation_path} %}
 {%- set info = {'action': 'more-info'} %}
 {%- set small = {'--user-badge-size': '20px'} %}

@@ -4,7 +4,7 @@
 # Variables:
 #   entity
 #   card    optional mapping of tile options that override the defaults
-{%- from '/config/lovelace_v2/data/home.jinja' import tile_features %}
+{%- from '/config/lovelace/data/home.jinja' import tile_features %}
 {%- set features = tile_features[entity] if entity in tile_features else {
   'light': [{'type': 'light-brightness'}],
   'fan': [{'type': 'fan-speed'}],

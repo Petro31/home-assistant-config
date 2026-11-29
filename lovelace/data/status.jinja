@@ -1,8 +1,8 @@
 {#-
   Data for the Status dashboard (ui-status.yaml).
 
-  This is not a YAML file. lovelace_v2/views/status.yaml imports from it:
-    {% from '/config/lovelace_v2/data/status.jinja' import status_groups, esphome_nodes, batteries %}
+  This is not a YAML file. lovelace/views/status.yaml imports from it:
+    {% from '/config/lovelace/data/status.jinja' import status_groups, esphome_nodes, batteries %}
 
   status_groups: the main view's sections, each a heading and its cards. A
   card (cards/device.yaml) opens its own subview:
