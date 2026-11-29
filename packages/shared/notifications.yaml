@@ -63,7 +63,7 @@ script:
             type: text
       image:
         description: Local image.
-        example: "local\\images\\home.jpg"
+        example: "/local/images/calendar.png"
         default: None
         selector:
           text:
