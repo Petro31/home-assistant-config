@@ -51,7 +51,7 @@ New features go in `packages/` (see `packages/leak_detection.yaml` for the curre
 
 - `ui-home-v2.yaml`: **Home**, the system default dashboard (set in the UI; stored by HA, not in this repo), built from `lovelace_v2/`. See [Home v2](#home-v2) below.
 - `ui-home.yaml`: **Home (Legacy)**, the old Home dashboard, hidden from the sidebar (`show_in_sidebar: false`). Its views still work at `/ui-home/...`, and v2 still links to some of them (`legacy:` buttons).
-- `ui-status-v2.yaml`: **Status** (admin-only), at `/ui-status-v2/`, built from `lovelace_v2/`. See [Status v2](#status-v2) below.
+- `ui-status.yaml`: **Status** (admin-only), at `/ui-status/`, built from `lovelace_v2/`. See [Status v2](#status-v2) below.
 
 The legacy dashboard (`ui-home.yaml`) is built from `lovelace/`:
 
@@ -70,7 +70,7 @@ The legacy dashboard (`ui-home.yaml`) is built from `lovelace/`:
   - Values under `lovelace_gen:` in `configuration.yaml` are available as `_global` (currently empty here).
   - `!file /local/x.js` appends a random version to bust browser caches.
   - Macro output isn't re-indented, so macros take an explicit indent argument (see `lovelace/views/dynamic_view_builder.yaml` and the macros in `master.yaml`).
-  - Don't put the `# lovelace_gen` header in the top-level dashboard files (`ui-home.yaml`, `ui-home-v2.yaml`, `ui-status-v2.yaml`), only in files they include.
+  - Don't put the `# lovelace_gen` header in the top-level dashboard files (`ui-home.yaml`, `ui-home-v2.yaml`, `ui-status.yaml`), only in files they include.
 - Most cards are `custom:button-card` and other HACS frontend cards. `www/community/` is git-ignored.
 - To pick up template edits, use **Refresh** from the dashboard's three-dot menu. Changes to `lovelace.yaml` or the `lovelace_gen:` config need an HA restart.
 
@@ -104,7 +104,7 @@ To do:
 
 ### Status v2
 
-`ui-status-v2.yaml` (titled Status, admin-only, at `/ui-status-v2/`) replaced the legacy Status dashboard. `lovelace_v2/data/status.jinja` holds the data (`status_groups`, `esphome_nodes`, `batteries`; its header documents each card's keys) and `lovelace_v2/views/status.yaml` builds the views, all through `lovelace_v2/views/status_page.yaml`. The Status view has Servers, Network and Devices sections of Room Summary Cards (`lovelace_v2/cards/device.yaml`): the device's picture (`image_fit` and `image_scale` through UIX) or its icon, its tracker and update as small icons, and chosen sensors as stats. Each card opens a subview of tiles that show only the entity's own name, plus a 24-hour history graph. ESPHome has a section per node. Batteries has a section per area, with a Low or dead list on top; its card's counts come from `packages/battery_status.yaml`, whose battery list must match `batteries` in `status.jinja`.
+`ui-status.yaml` (titled Status, admin-only, at `/ui-status/`) replaced the legacy Status dashboard. `lovelace_v2/data/status.jinja` holds the data (`status_groups`, `esphome_nodes`, `batteries`; its header documents each card's keys) and `lovelace_v2/views/status.yaml` builds the views, all through `lovelace_v2/views/status_page.yaml`. The Status view has Servers, Network and Devices sections of Room Summary Cards (`lovelace_v2/cards/device.yaml`): the device's picture (`image_fit` and `image_scale` through UIX) or its icon, its tracker and update as small icons, and chosen sensors as stats. Each card opens a subview of tiles that show only the entity's own name, plus a 24-hour history graph. ESPHome has a section per node. Batteries has a section per area, with a Low or dead list on top; its card's counts come from `packages/battery_status.yaml`, whose battery list must match `batteries` in `status.jinja`.
 
 ## Custom integrations
 

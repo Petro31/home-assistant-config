@@ -6,7 +6,7 @@
 # Includes take their variables as one JSON mapping:
 #   - !include ['file.yaml', <the variables, a mapping piped through tojson>]
 {%- from '/config/lovelace_v2/data/status.jinja' import status_groups, esphome_nodes, batteries %}
-{%- set dashboard = '/ui-status-v2' %}
+{%- set dashboard = '/ui-status' %}
 
 {#- A view path from a name: lowercase, spaces to underscores. #}
 {%- macro slug(name) %}{{ name | lower | replace(' ', '_') }}{% endmacro %}
