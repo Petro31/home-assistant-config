@@ -1,41 +1,33 @@
 # Sensor calibration helper: a reusable tool for calibrating a newly added
 # temperature or humidity sensor. Each reading from the sensor being calibrated
 # is logged to a file next to a reference sensor's reading, to work out the
-# calibration offset. To calibrate a new sensor, point `config:` (and the
-# trigger) at it, its File notify entity and a reference sensor, then turn the
-# automation on. It's currently set up for the last calibration (the basement
-# BME280 against the Apollo AIR-1), whose sensors have since been disabled or
-# renamed; see CLAUDE.md Known issues.
+# calibration offset. It has no sensors set up between calibrations. To
+# calibrate a new sensor, add a state trigger on it and an entry in `config:`
+# mapping it to a File notify entity and a reference sensor, then turn the
+# automation on. For example:
 #
-# External entities used:
-#   File (file, UI)
-#     notify.basement_humidity
-#     notify.basement_temperature
-#   ESPHome (esphome)
-#     Basement: Basement Esp32 (9e8c12dd263640ce2a892d9f85ed961a)
-#       sensor.basement_bme280_humidity (disabled)
-#       sensor.basement_bme280_temperature (disabled)
-#   Not found (referenced, but no such entity exists):
-#     sensor.apollo_air_1_1ecac0_sen55_humidity
-#     sensor.apollo_air_1_1ecac0_sen55_temperature
+#   triggers:
+#   - trigger: state
+#     entity_id:
+#     - sensor.new_sensor_temperature
+#   variables:
+#     config:
+#       sensor.new_sensor_temperature:
+#         notify: notify.basement_temperature
+#         sensor: sensor.apollo_air_1_1ecac0_temperature
+#
+# File notify entities left from the last calibration (File integration, UI),
+# writing to /config/calibrations/:
+#   notify.basement_humidity
+#   notify.basement_temperature
 
 automation:
 - alias: Calibration Helper
   id: 467417d9-fe47-4fb8-a0fd-2764c92e099a
   mode: parallel
-  triggers:
-  - trigger: state
-    entity_id:
-    - sensor.basement_bme280_temperature
-    - sensor.basement_bme280_humidity
+  triggers: []
   variables:
-    config:
-      sensor.basement_bme280_temperature:
-        notify: notify.basement_temperature
-        sensor: sensor.apollo_air_1_1ecac0_sen55_temperature
-      sensor.basement_bme280_humidity:
-        notify: notify.basement_humidity
-        sensor: sensor.apollo_air_1_1ecac0_sen55_humidity
+    config: {}
     which: "{{ config.get(trigger.to_state.entity_id) }}"
   conditions:
   - condition: template
