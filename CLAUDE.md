@@ -52,7 +52,7 @@ New features go in `packages/` (see `packages/leak_detection.yaml` for the curre
 - `ui-home-v2.yaml`: **Home**, the system default dashboard (set in the UI; stored by HA, not in this repo). See [Home v2](#home-v2) below.
 - `ui-status.yaml`: **Status** (admin-only), at `/ui-status/`. See [Status v2](#status-v2) below.
 
-Both are built from `lovelace_v2/`: `data/` (the dashboards' data as Jinja literals), `views/` and `cards/`. The legacy Home dashboard (`ui-home.yaml`) was removed on 2026-11-29. Of its `lovelace/` folder only the templates that the copied legacy views (Echos, Drinks, Events, Remote and others) still include are left, in `lovelace/templates/`; most are `custom:button-card` configs. `www/community/` is git-ignored.
+Both are built from `lovelace_v2/`: `data/` (the dashboards' data as Jinja literals), `views/` and `cards/`. The legacy Home dashboard (`ui-home.yaml`) was removed on 2026-11-29. Of its `lovelace/` folder only the templates that the copied legacy views (Drinks, Events, Remote and Remote Settings) still include are left, in `lovelace/templates/`; most are `custom:button-card` configs. `www/community/` is git-ignored.
 
 - Files whose first line is `# lovelace_gen` are rendered as Jinja by the `lovelace_gen` custom component ([docs and source](https://github.com/thomasloven/hass-lovelace_gen)) before YAML parsing. Fragments are included with variables via the list form of `!include`, filename first, then the variables as one mapping (in `lovelace_v2/`, a Jinja mapping piped through `tojson`, which is valid YAML):
   ```yaml
@@ -74,7 +74,7 @@ Both are built from `lovelace_v2/`: `data/` (the dashboards' data as Jinja liter
 
 To do:
 - [ ] Plants: figure out what to do with it. Since the Home button grid was removed, no summary card links to the Plants button, and it has no v2 view (the legacy Plants view went with the legacy dashboard), so v2 has no way to reach it.
-- [ ] Fully remove custom button-card from v2. It still comes in through the copied legacy views and their `lovelace/templates/` includes (e.g. Events' category buttons, Echos, the Drinks header).
+- [ ] Fully remove custom button-card from v2. It still comes in through the copied legacy views and their `lovelace/templates/` includes (e.g. Events' category buttons, the Drinks header). Echos was rebuilt as a sections view on 2026-11-29.
 - [ ] Recreate the Events page (`lovelace_v2/views/events.yaml`, still a copy of the legacy Events view) in the v2 style.
 - [ ] Recreate the running program dashboard: the This Week subview (`lovelace_v2/views/this_week.yaml`, a copy of the legacy view; data from `packages/running_training_programs.yaml`) in the v2 style.
 
