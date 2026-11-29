@@ -24,6 +24,26 @@
   ~ " | select('is_state', 'on') | list | count %}"
   ~ "ESPHome{{ ' · ' ~ off ~ ' offline' if off }}{{ ' · ' ~ up ~ (' update' if up == 1 else ' updates') if up }}" %}
 
+{#-
+  A subview tile (cards/tile.yaml variables, JSON) for entity e: named by the
+  entity's own name only (not "<device> <entity>"), or by 'names' when given;
+  trackers, which are their device's main entity and have no name of their
+  own, are "Connection". Its icon from 'icons', if any.
+#}
+{%- macro tile(e, icons={}, names={}) %}
+  {%- if e in names %}
+    {%- set card = {'name': names[e]} %}
+  {%- elif e.startswith('device_tracker.') %}
+    {%- set card = {'name': 'Connection'} %}
+  {%- else %}
+    {%- set card = {'name': {'type': 'entity'}} %}
+  {%- endif %}
+  {%- if e in icons %}
+    {%- set card = dict(card, icon=icons[e]) %}
+  {%- endif %}
+  {{- {'entity': e, 'card': card} | tojson }}
+{%- endmacro %}
+
 {#- The Status view's sections, and each card's subview. #}
 {%- set main = namespace(sections=[], views=[]) %}
 {%- for group in status_groups %}
@@ -37,7 +57,7 @@
       {%- for node in esphome_nodes %}
         {%- set tiles = [] %}
         {%- for e in [node['update']] + node.entities %}
-          {%- set _ = tiles.append({'entity': e}) %}
+          {%- set _ = tiles.append(tile(e) | fromjson) %}
         {%- endfor %}
         {%- set _ = sections.append({'heading': node.name, 'tiles': tiles}) %}
       {%- endfor %}
@@ -63,7 +83,7 @@
       {%- set device = dict(device, main=d.get('tracker') or d.get('update') or (d.get('stats') or d.entities)[0]) %}
       {%- set tiles = [] %}
       {%- for e in d.entities %}
-        {%- set _ = tiles.append({'entity': e, 'card': {'icon': d.icons[e]}} if e in d.get('icons', {}) else {'entity': e}) %}
+        {%- set _ = tiles.append(tile(e, d.get('icons', {}), d.get('names', {})) | fromjson) %}
       {%- endfor %}
       {%- set sections = [{'heading': d.name, 'icon': d.icon, 'tiles': tiles}] %}
       {%- if d.graph is defined %}

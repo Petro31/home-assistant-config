@@ -21,6 +21,8 @@
     entities  the subview's tiles, in order
     icons     icons by entity id, replacing theirs on the card's stats and
               the subview's tiles
+    names     tile names by entity id, for entities with no name of their
+              own (the tiles show only the entity's name, not the device's)
     graph     sensors for the subview's 24 hour history graph
   'view' replaces the generic subview: 'esphome' (one section per node in
   esphome_nodes) or 'batteries' (batteries; its card's stats count the low
@@ -60,6 +62,7 @@
       'icon': 'mdi:home-assistant',
       'update': 'update.home_assistant_core_update',
       'stats': ['sensor.current_version', 'sensor.active_issues'],
+      'names': {'sensor.uptime': 'Uptime', 'sensor.database_size': 'Database Size'},
       'entities': [
         'sensor.current_version',
         'sensor.uptime',
