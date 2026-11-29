@@ -698,8 +698,6 @@
   views, one row per button with its name and a live status line. 'view' says how v2 builds the button's view:
     menu   a view of rows for 'entities' (areas), plus one subview each
     doors  views/doors.yaml ('entities': the door entries)
-  'legacy' links to a view on the old dashboard (/ui-home/<legacy>) until it is
-  ported.
   Status line: 'status' is an HA template (evaluated live). Without it, the
   row shows its 'sensors' (temperature/humidity) and the counts of its count
   groups (doors, locks, media, ...; a menu button: all its areas'), or 'idle'
@@ -789,7 +787,6 @@
     'name': 'Plants',
     'icon': 'mdi:flower',
     'household': ['All good'],
-    'legacy': 'plants',
     'status': "{{ 'Needs attention' if is_state('binary_sensor.plant_issue', 'on') else 'All good' }}",
   },{
     'name': 'Irrigation',

@@ -1,4 +1,0 @@
-title: Home (Legacy)
-# Exclude entities from "Unused entities" view
-
-views: !include lovelace/views/master.yaml

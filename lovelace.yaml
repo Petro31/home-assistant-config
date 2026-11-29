@@ -61,13 +61,6 @@
 
 
 dashboards:
-  ui-home:
-    mode: yaml
-    title: Home (Legacy)
-    icon: mdi:home
-    show_in_sidebar: false
-    filename: ui-home.yaml
-
   ui-status:
     mode: yaml
     title: Status

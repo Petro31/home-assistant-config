@@ -17,11 +17,7 @@
   and the Household window shows their status lines.
 #}
 {%- macro button(item) %}
-  {%- if item.legacy is defined %}
-    {%- set target = '/ui-home/' ~ item.legacy %}
-  {%- else %}
-    {%- set target = dashboard ~ '/' ~ slug(item.name) %}
-  {%- endif %}
+  {%- set target = dashboard ~ '/' ~ slug(item.name) %}
   {%- set item_counts = counts(sources(item) | fromjson) | fromjson %}
   {{- {
     'name': item.name,

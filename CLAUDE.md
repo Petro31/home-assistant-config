@@ -47,57 +47,33 @@ New features go in `packages/` (see `packages/leak_detection.yaml` for the curre
 
 ## Dashboards (lovelace_gen)
 
-`lovelace.yaml` defines three YAML-mode dashboards. HA reads that list only at startup, and the UI can't edit YAML-mode dashboards, so changing a dashboard's title, icon, sidebar or admin settings means editing `lovelace.yaml` and restarting.
+`lovelace.yaml` defines two YAML-mode dashboards. HA reads that list only at startup, and the UI can't edit YAML-mode dashboards, so changing a dashboard's title, icon, sidebar or admin settings means editing `lovelace.yaml` and restarting.
 
-- `ui-home-v2.yaml`: **Home**, the system default dashboard (set in the UI; stored by HA, not in this repo), built from `lovelace_v2/`. See [Home v2](#home-v2) below.
-- `ui-home.yaml`: **Home (Legacy)**, the old Home dashboard, hidden from the sidebar (`show_in_sidebar: false`). Its views still work at `/ui-home/...`, and v2 still links to some of them (`legacy:` buttons).
-- `ui-status.yaml`: **Status** (admin-only), at `/ui-status/`, built from `lovelace_v2/`. See [Status v2](#status-v2) below.
+- `ui-home-v2.yaml`: **Home**, the system default dashboard (set in the UI; stored by HA, not in this repo). See [Home v2](#home-v2) below.
+- `ui-status.yaml`: **Status** (admin-only), at `/ui-status/`. See [Status v2](#status-v2) below.
 
-The legacy dashboard (`ui-home.yaml`) is built from `lovelace/`:
+Both are built from `lovelace_v2/`: `data/` (the dashboards' data as Jinja literals), `views/` and `cards/`. The legacy Home dashboard (`ui-home.yaml`) was removed on 2026-11-29. Of its `lovelace/` folder only the templates that the copied legacy views (Echos, Drinks, Events, Remote and others) still include are left, in `lovelace/templates/`; most are `custom:button-card` configs. `www/community/` is git-ignored.
 
-- `lovelace/views/`: one file per view. `master.yaml` assembles the view list for the Home (Legacy) dashboard.
-- `lovelace/templates/` and `lovelace/partials/`: reusable card fragments.
-- Files whose first line is `# lovelace_gen` are rendered as Jinja by the `lovelace_gen` custom component ([docs and source](https://github.com/thomasloven/hass-lovelace_gen)) before YAML parsing. Fragments are included with variables via the list form of `!include` (filename first, then a dict of variables):
+- Files whose first line is `# lovelace_gen` are rendered as Jinja by the `lovelace_gen` custom component ([docs and source](https://github.com/thomasloven/hass-lovelace_gen)) before YAML parsing. Fragments are included with variables via the list form of `!include`, filename first, then the variables as one mapping (in `lovelace_v2/`, a Jinja mapping piped through `tojson`, which is valid YAML):
   ```yaml
-  - !include
-    - '../templates/headers/navigator.yaml'
-    - name: Drinks
+  - !include ['../cards/tile.yaml', {{ {'entity': 'light.kitchen'} | tojson }}]
   ```
   Inside the template, variables are plain Jinja (`{{ entity }}`, `{{ label|default(...) }}`).
 - lovelace_gen specifics that commonly cause mistakes:
   - Templates render once, when the dashboard is rendered, using the variables passed in. They are **not** live: use `{% raw %}…{% endraw %}` for anything that must be evaluated by the frontend or HA (button-card JS, `{{ states(...) }}`).
-  - Dicts can't be passed directly as include variables. Send them with `| tojson` and decode them with `| fromjson` (a filter lovelace_gen adds).
+  - Dicts can't be passed directly as include variables as YAML text. Send them with `| tojson` and decode them with `| fromjson` (a filter lovelace_gen adds).
+  - `item.update`, `item.items`, `item.values` and other dict method names resolve to the dict's method, not its key; use `item['update']` or `item.get('update')`.
   - Values under `lovelace_gen:` in `configuration.yaml` are available as `_global` (currently empty here).
   - `!file /local/x.js` appends a random version to bust browser caches.
-  - Macro output isn't re-indented, so macros take an explicit indent argument (see `lovelace/views/dynamic_view_builder.yaml` and the macros in `master.yaml`).
-  - Don't put the `# lovelace_gen` header in the top-level dashboard files (`ui-home.yaml`, `ui-home-v2.yaml`, `ui-status.yaml`), only in files they include.
-- Most cards are `custom:button-card` and other HACS frontend cards. `www/community/` is git-ignored.
+  - Don't put the `# lovelace_gen` header in the top-level dashboard files (`ui-home-v2.yaml`, `ui-status.yaml`), only in files they include.
 - To pick up template edits, use **Refresh** from the dashboard's three-dot menu. Changes to `lovelace.yaml` or the `lovelace_gen:` config need an HA restart.
-
-### How the views are built
-
-- `ui-home.yaml` is only `views: !include lovelace/views/master.yaml`.
-- `master.yaml` holds the dashboard data as Jinja literals at the top: `areas` (each with `entities`, `header`, `type` and `display` rules), `doors`, `echos`, and `main_buttons` (the top-level menu; a button's `entities` can be a list of sub-buttons such as `areas` or `doors`). Most frontend changes, like adding an entity to an area or adding an area or menu button, are edits to these lists.
-- Below the data, `master.yaml` writes the view list in four passes:
-  1. the Home view
-  2. one view per main button: its own `view:` file if it has one, otherwise `dynamic_view_builder.yaml`
-  3. the person map views
-  4. one generated subview per sub-button (each area and door), with `back_path` set to the parent's slug; then `remote_settings.yaml`
-- Jinja dicts and lists can't be passed straight into an `!include`, so the `toyaml` / `buildmapping` / `builditerable` macros turn them back into indented YAML text inside each `!include` variable block. Their first argument is the indent string, so keep it in step with where the output lands.
-- `dynamic_view_builder.yaml` is the generic view generator:
-  - Each `header` entry becomes a horizontal stack between `edge.yaml` spacers. A header entry can be one card (mapping) or a row of cards (list). Header cards also get the view's `entities`, `back_path`, `name` and `icon`.
-  - `entities` are split into grids of `rows` × `columns` (default 3×3); short rows are padded with `spacer`.
-  - Each cell's card is chosen in this order: an explicit `type:`, then the domain lookup in `mapped_button_cards` (e.g. light/switch/fan → `toggle2.yaml`, sensor/binary_sensor → `sensor.yaml`), then `empty.yaml`.
-  - A dict entry without `entity` is a navigation button to a subview.
-- A view's `path` is its `name` lowercased with spaces replaced by `_`. Renaming an area or button changes its URL and the `back_path` of its subviews.
-- Leaf templates are in `lovelace/templates/` (`buttons/`, `summary/`, `headers/`, `remote/`), and most are `custom:button-card` configs. `summary/overview.yaml` builds the "N lights on" style summaries at render time from `display` (domain/state/icon/units rules) and `triggers_update` (defaults to the button's `entities`). `override_sensors` sets the sensors shown in place of the leftover ones.
 
 ### Home v2
 
-`ui-home-v2.yaml` (titled Home, at `/ui-home-v2/`) is the rebuild of the legacy Home dashboard in `lovelace_v2/`, using built-in cards, Mushroom, UIX and the Room Summary Card. `lovelace_v2/data/home.jinja` holds the data and `lovelace_v2/views/main.yaml` builds the views. Home has person cards (`lovelace_v2/cards/person.yaml`; each opens the person's subview, and its location icon their map subview) and summary cards (`lovelace_v2/cards/room.yaml`) atop the Household window: the house (opens Areas; its lock and laundry icons open the Doors and Laundry subviews), the remote (opens the Remote subview, a copy of the legacy view whose cog opens Remote Settings; its music icon opens the Music subview), the holiday (opens the Holiday subview) and events (opens the Events subview; its icons open the Drinks, Irrigation and This Week subviews). Buttons with `legacy:` in `home.jinja` still open the old dashboard's view.
+`ui-home-v2.yaml` (titled Home, at `/ui-home-v2/`) is the rebuild of the legacy Home dashboard in `lovelace_v2/`, using built-in cards, Mushroom, UIX and the Room Summary Card. `lovelace_v2/data/home.jinja` holds the data and `lovelace_v2/views/main.yaml` builds the views. Home has person cards (`lovelace_v2/cards/person.yaml`; each opens the person's subview, and its location icon their map subview) and summary cards (`lovelace_v2/cards/room.yaml`) atop the Household window: the house (opens Areas; its lock and laundry icons open the Doors and Laundry subviews), the remote (opens the Remote subview, a copy of the legacy view whose cog opens Remote Settings; its music icon opens the Music subview), the holiday (opens the Holiday subview) and events (opens the Events subview; its icons open the Drinks, Irrigation and This Week subviews).
 
 To do:
-- [ ] Plants: figure out what to do with it. Since the Home button grid was removed, no summary card links to the Plants button (still `legacy: 'plants'`), so v2 has no way to reach it.
+- [ ] Plants: figure out what to do with it. Since the Home button grid was removed, no summary card links to the Plants button, and it has no v2 view (the legacy Plants view went with the legacy dashboard), so v2 has no way to reach it.
 - [ ] Fully remove custom button-card from v2. It still comes in through the copied legacy views and their `lovelace/templates/` includes (e.g. Events' category buttons, Echos, the Drinks header).
 - [ ] Recreate the Events page (`lovelace_v2/views/events.yaml`, still a copy of the legacy Events view) in the v2 style.
 - [ ] Recreate the running program dashboard: the This Week subview (`lovelace_v2/views/this_week.yaml`, a copy of the legacy view; data from `packages/running_training_programs.yaml`) in the v2 style.
@@ -193,7 +169,7 @@ Configuration work, separate from the dashboard to-do list under [Home v2](#home
 Problems found while adding package notes, moving packages or updating legacy keys. They're recorded here so they can be fixed later, each as its own change. Don't fix them as part of other work. Add new findings as you go, and remove an entry once the user has had it fixed.
 
 ### packages/lzw45_led_strips.yaml
-- The LZW45 strips are expected to be removed. When they are, delete this package and its 19 UI helpers (listed in the header), and remove `switch.lzw45_mood_lighting` from `packages/system/system_cloud.yaml` and the recorder `exclude:` list in `packages/system/system_recorder.yaml`, the Mood Lighting dashboard view (`lovelace/views/mood_lighting.yaml`), and the strip lights from `packages/zigbee_button_toggles.yaml` (`light.workshop_bench_strip`) and `lovelace/views/master.yaml`.
+- The LZW45 strips are expected to be removed. When they are, delete this package and its 19 UI helpers (listed in the header), and remove `switch.lzw45_mood_lighting` from `packages/system/system_cloud.yaml` and the recorder `exclude:` list in `packages/system/system_recorder.yaml`, and the strip lights from `packages/zigbee_button_toggles.yaml` (`light.workshop_bench_strip`).
 
 ### packages/plant_care_notifications.yaml
 - Kitty's plant sensor (Xiaomi BLE "Plant Sensor (4C86)", MAC C4:7C:8D:6B:4C:86) is dead: its battery slot corroded, so it needs a replacement sensor. Until then `plant.kitty` stays `unknown`. A new sensor has a new MAC, so its entities get new IDs: either rename them to `sensor.plant_sensor_3_*` in the UI or update the `kitty:` sensors under `plant:` in the package (and its header), then delete the old 4C86 device. Set the new device's area to Dining Room (the old one is wrongly in Game Room). It reports through the dining room ESP32 Bluetooth proxy.
@@ -212,10 +188,3 @@ Problems found while adding package notes, moving packages or updating legacy ke
 - CGDK2 (BC8A) is back (2026-11-25, HA 2026.12.0b0) through Qingping. Its entities came back with new IDs and were renamed to the old `sensor.bonus_room_cgdk2_*` (temperature, humidity, battery, signal_strength), with the `house_climate` label on temperature/humidity, and the device renamed to CGDK2 (BC8A).
 - Still to re-add through Qingping: CGDK2 (BC7C) and CGDK2 (BCC2). Until then these entities don't exist: `sensor.server_room_cgdk2_*` and `sensor.car_bays_xiaomi_ble_cgdk2_signal_strength`. When they come back, rename their new entity IDs to the old ones and give the device the CGDK2 (XXXX) name, as with BC8A. BC7C wasn't heard by any scanner on 2026-11-15, so it may need a battery.
 - Separate from these: the basement CGDK2's Xiaomi BLE entities (`sensor.xiaomi_ble_basement_cgdk2_*`) were deleted on 2026-09-18. It was then read through ESPHome (`sensor.basement_cgdk2_*`), but those entities belong to the "Basement Esp32" ESPHome config entry, which is disabled, so the basement CGDK2 isn't reporting either.
-
-### Dashboards (lovelace/)
-- `lovelace/views/dynamic_view_builder.yaml`: the `label` includes use `'..templates/headers/label.yaml'` and `'..templates/headers/label_dynamic.yaml'`, which are missing the `/` after `..`. This only matters when a view passes `label`.
-- `lovelace/views/dynamic_view_builder.yaml`: in the `card()` macro, `'entity' not in kwargs` tests a list of `(key, value)` pairs, so it's always true and `entities` is always appended to header cards. It's probably harmless, but it doesn't do what it looks like.
-- `lovelace/views/master.yaml`: the Music button's icon is `mdi:mdi:music-box`.
-- `lovelace/views/master.yaml`: the area `'Guest Bathoom'` is misspelled. Fixing it changes the view path from `guest_bathoom` to `guest_bathroom`.
-- `lovelace/views/master.yaml`: `testing` is never set, so the Testing button never renders. This may be intentional.
