@@ -8,12 +8,12 @@
 #
 # External entities used:
 #   ESPHome (esphome)
-#     Car Bays: Front Garage Door (09955d605c80fc51b4502ca8f48b6ee3)
+#     Garage: Front Garage Door (09955d605c80fc51b4502ca8f48b6ee3)
 #       cover.front_garage_door
-#     Car Bays: Rear Garage Door (7f720b662ab811dba9017c2df237df6b)
+#     Garage: Rear Garage Door (7f720b662ab811dba9017c2df237df6b)
 #       cover.rear_garage_door
 #   MQTT (mqtt)
-#     Car Bays: Passenger Door (1a1c7fe039811a22d14f48d611d4bccf)
+#     Garage: Passenger Door (1a1c7fe039811a22d14f48d611d4bccf)
 #       binary_sensor.passenger_door
 #     Deck: Motion Sensor (0b9f44e7f25faeea6cc4cc5a9c602ba8)
 #       sensor.deck_motion_sensor_illuminance
@@ -23,7 +23,7 @@
 #     Back Yard: Flood / Sconce (c3baeb3b55b2be85800b1e188b2c7013)
 #       switch.flood_light
 #       switch.sliding_door_sconce
-#     Car Bays: Cans (5c9b62e9ada1b7c4788c9408260001dd)
+#     Garage: Cans (5c9b62e9ada1b7c4788c9408260001dd)
 #       switch.garage_cans
 #     Deck: Walkway Lights (ffc1ad3c7711ad628d22fdb1099793d1)
 #       switch.deck_walkway

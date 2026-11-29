@@ -4,9 +4,9 @@
 #
 # External entities used:
 #   ESPHome (esphome)
-#     Car Bays: Front Garage Door (09955d605c80fc51b4502ca8f48b6ee3)
+#     Garage: Front Garage Door (09955d605c80fc51b4502ca8f48b6ee3)
 #       cover.front_garage_door
-#     Car Bays: Rear Garage Door (7f720b662ab811dba9017c2df237df6b)
+#     Garage: Rear Garage Door (7f720b662ab811dba9017c2df237df6b)
 #       cover.rear_garage_door
 #   Matter (matter)
 #     Mud Room: Smart Lock Ultra (5633d9346d98cb107f431374c03ec411)

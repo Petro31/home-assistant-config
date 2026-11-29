@@ -4,7 +4,7 @@
 #
 # External entities used:
 #   Z-Wave JS (zwave_js)
-#     Car Bays: Buffet (1e0f9a7c5aad5b189b45dadb0fdc4365)
+#     Garage: Buffet (1e0f9a7c5aad5b189b45dadb0fdc4365)
 #       light.garage_buffet_strip
 #     Workshop: Bench Strip (7782fb0e044755ca4928254d9c4c8db4)
 #       light.workshop_bench_strip

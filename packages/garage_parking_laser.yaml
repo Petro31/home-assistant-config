@@ -4,7 +4,7 @@
 #
 # External entities used:
 #   Z-Wave JS (zwave_js)
-#     Car Bays: Laser (2d6df87244f8bf33f5238fd3a7815f47)
+#     Garage: Laser (2d6df87244f8bf33f5238fd3a7815f47)
 #       switch.garage_ceiling_outlet
 #   template/door.yaml
 #     binary_sensor.front_garage_door

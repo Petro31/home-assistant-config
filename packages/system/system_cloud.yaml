@@ -58,11 +58,11 @@ cloud:
       - light.area_basement
       - light.area_bonus_bedroom
       - light.area_bonus_room
-      - light.area_car_bays
       - light.area_craft_room
       - light.area_deck
       - light.area_dining_room
       - light.area_game_room
+      - light.area_garage
       - light.area_great_room
       - light.area_guest_bathroom
       - light.area_kitchen
@@ -236,8 +236,8 @@ cloud:
         name: Bonus Bedroom
       light.area_bonus_room:
         name: Target Bonus Room
-      light.area_car_bays:
-        name: Car Bays
+      light.area_garage:
+        name: Garage
       light.area_craft_room:
         name: Craft Room
       light.area_deck:

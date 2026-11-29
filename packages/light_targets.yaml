@@ -33,12 +33,12 @@
 #   packages/.lights/light_area_targets.yaml
 #     light.area_basement
 #     light.area_bonus_bedroom
-#     light.area_car_bays
 #     light.area_craft_room
 #     light.area_deck
 #     light.area_dining_room
 #     light.area_foyer
 #     light.area_game_room
+#     light.area_garage
 #     light.area_guest_bathroom
 #     light.area_hallway
 #     light.area_kitchen

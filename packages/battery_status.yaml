@@ -12,7 +12,7 @@
 #     Mud Room: Smart Lock Ultra (5633d9346d98cb107f431374c03ec411)
 #       sensor.smart_lock_ultra_battery_2
 #   MQTT (mqtt)
-#     Car Bays: Passenger Door (1a1c7fe039811a22d14f48d611d4bccf)
+#     Garage: Passenger Door (1a1c7fe039811a22d14f48d611d4bccf)
 #       sensor.passenger_door_battery
 #     Deck: Motion Sensor (0b9f44e7f25faeea6cc4cc5a9c602ba8)
 #       sensor.deck_motion_sensor_battery
@@ -39,7 +39,7 @@
 #   Xiaomi BLE (xiaomi_ble)
 #     Dining Room: Plant Sensor (4BDB) (cd289252effa37394a8fab6d322730d9)
 #       sensor.plant_sensor_2_battery
-#     Garage Refrigerator: LYWSDCGQ (BDD7) (564558fcf544046242e54be93bffd6b7)
+#     Garage: LYWSDCGQ (BDD7) (564558fcf544046242e54be93bffd6b7)
 #       sensor.garage_refrigerator_lywsdcgq_battery
 #     Kitchen: LYWSDCGQ (B721) (e68aad4abd3f8f61f3b5a14cc9a6fa53)
 #       sensor.kitchen_lywsdcgq_battery
