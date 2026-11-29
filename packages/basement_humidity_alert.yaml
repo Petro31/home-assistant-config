@@ -37,7 +37,7 @@ automation:
 template:
 - binary_sensor:
   - unique_id: basement_humidity_high
-    name: Basement Humidity High
+    name: Humidity High
     default_entity_id: binary_sensor.basement_humidity_high
     state: >
       {{ states('sensor.apollo_air_1_1ecac0_humidity') | float > 60 }}

@@ -77,7 +77,7 @@ sensor:
 template:
 - binary_sensor:
   - unique_id: yamaha_receiver_basement
-    name: Basement Yamaha Receiver
+    name: Yamaha Receiver
     default_entity_id: binary_sensor.basement_yamaha_receiver
     device_class: power
     state: >

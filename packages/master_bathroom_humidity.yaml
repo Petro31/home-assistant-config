@@ -47,7 +47,7 @@ template:
 
 - sensor:
   - unique_id: master_bathroom_average_humidity
-    name: Master Bathroom Average Humidity
+    name: Average Humidity
     state: > 
       {{ states('sensor.master_bathroom_filtered_humidity_statistics') | float(none) }}
     unit_of_measurement: '%'
@@ -57,7 +57,7 @@ template:
 
 - binary_sensor:
   - unique_id: master_bathroom_humidity_high
-    name: Master Bathroom Humidity High
+    name: Humidity High
     state: >
       {%- set humidity = states('sensor.master_bathroom_filtered_humidity') | float(none) %}
       {%- set average = states('sensor.master_bathroom_average_humidity') | float(none) %}
@@ -91,7 +91,7 @@ template:
     event_type: templates_reloaded
   binary_sensor:
   - unique_id: master_bathroom_humidity_status
-    name: Master Bathroom Humidity Status
+    name: Humidity Status
     state: >
       {%- if trigger.id == 'rising' %}
         True
