@@ -1,0 +1,357 @@
+{#-
+  Data for the Status v2 dashboard (ui-status-v2.yaml).
+
+  This is not a YAML file. lovelace_v2/views/status.yaml imports from it:
+    {% from '/config/lovelace_v2/data/status.jinja' import status_groups, esphome_nodes, batteries %}
+
+  status_groups: the main view's sections, each a heading and its cards. A
+  card (cards/device.yaml) opens its own subview:
+    name      the card's name; its subview's path is the name lowercased
+              with spaces to underscores
+    image     a picture under /local/images/ as the background;
+              without one, 'icon' is the card's room icon
+    image_fit how the image fills the card (CSS object-fit): the card's
+              own, cover, crops wide pictures; contain shows all of it
+    image_scale shrinks the image inside the card (e.g. 0.75)
+    icon      the subview's icon (and the card's, without an image)
+    tracker   online/offline (a device_tracker or connectivity sensor): a
+              small icon on the card, and the room icon's entity
+    update    an update entity, a small icon on the card
+    stats     sensors shown on the card
+    entities  the subview's tiles, in order
+    icons     icons by entity id, replacing theirs on the card's stats and
+              the subview's tiles
+    graph     sensors for the subview's 24 hour history graph
+  'view' replaces the generic subview: 'esphome' (one section per node in
+  esphome_nodes) or 'batteries' (batteries; its card's stats count the low
+  and unavailable ones, from packages/battery_status.yaml).
+
+  The Server Room AC Lite's tracker is device_tracker.hall_closet_ac_lite
+  (named for the Hall Closet's old AC Lite); the Hall Closet U6 Lite's is
+  device_tracker.hall_closet_ac_lite_2.
+-#}
+{%- set status_groups = [
+  {'heading': 'Servers', 'icon': 'mdi:server', 'cards': [
+    {
+      'name': 'Intel NUC',
+      'image': '/local/images/devices/nuc_5.png',
+      'image_fit': 'contain',
+      'icon': 'mdi:server',
+      'tracker': 'device_tracker.intel_nuc',
+      'stats': ['sensor.processor_use', 'sensor.memory_use_percent', 'sensor.cpu_temperature'],
+      'icons': {'sensor.cpu_temperature': 'mdi:thermometer'},
+      'entities': [
+        'device_tracker.intel_nuc',
+        'sensor.last_boot',
+        'sensor.processor_use',
+        'sensor.cpu_temperature',
+        'sensor.memory_use_percent',
+        'sensor.memory_use',
+        'sensor.memory_free',
+        'sensor.memory_use_total',
+        'sensor.disk_use_percent_home',
+        'sensor.disk_use_home',
+        'sensor.disk_free_home',
+        'sensor.disk_use_total',
+      ],
+      'graph': ['sensor.processor_use', 'sensor.memory_use_percent', 'sensor.cpu_temperature'],
+    },{
+      'name': 'Home Assistant',
+      'icon': 'mdi:home-assistant',
+      'update': 'update.home_assistant_core_update',
+      'stats': ['sensor.current_version', 'sensor.active_issues'],
+      'entities': [
+        'sensor.current_version',
+        'sensor.uptime',
+        'sensor.database_size',
+        'sensor.active_issues',
+        'update.home_assistant_core_update',
+        'update.home_assistant_supervisor_update',
+        'update.home_assistant_operating_system_update',
+      ],
+      'graph': ['sensor.database_size'],
+    },{
+      'name': 'Synology',
+      'image': '/local/images/devices/synology_ds216j.png',
+      'image_fit': 'contain',
+      'icon': 'mdi:nas',
+      'tracker': 'device_tracker.synology_ds216j',
+      'update': 'update.orion_dsm_update',
+      'stats': ['sensor.synology_volume_used_volume_1', 'sensor.synology_cpu_load_total', 'sensor.orion_temperature'],
+      'icons': {'sensor.orion_temperature': 'mdi:thermometer'},
+      'entities': [
+        'device_tracker.synology_ds216j',
+        'sensor.orion_last_boot',
+        'binary_sensor.orion_security_status',
+        'sensor.orion_temperature',
+        'sensor.synology_cpu_load_total',
+        'sensor.synology_memory_usage_real',
+        'sensor.synology_volume_used_volume_1',
+        'sensor.synology_used_space_volume_1',
+        'sensor.synology_total_size_volume_1',
+        'sensor.synology_average_disk_temp_volume_1',
+        'sensor.orion_drive_1_status',
+        'binary_sensor.orion_drive_1_exceeded_max_bad_sectors',
+        'binary_sensor.orion_drive_1_below_min_remaining_life',
+        'sensor.orion_drive_2_status',
+        'binary_sensor.orion_drive_2_exceeded_max_bad_sectors',
+        'binary_sensor.orion_drive_2_below_min_remaining_life',
+        'sensor.synology_network_down',
+        'sensor.synology_network_up',
+        'update.orion_dsm_update',
+      ],
+      'graph': ['sensor.synology_cpu_load_total', 'sensor.synology_memory_usage_real', 'sensor.orion_temperature'],
+    },{
+      'name': 'CyberPower',
+      'image': '/local/images/devices/BR1500G_1.png',
+      'image_fit': 'contain',
+      'icon': 'mdi:power-plug-battery',
+      'tracker': 'sensor.cyberpower_status',
+      'stats': ['sensor.cyberpower_battery_charge', 'sensor.cyberpower_load'],
+      'entities': [
+        'sensor.cyberpower_status',
+        'sensor.cyberpower_status_data',
+        'sensor.server_room_cyberpower_alarms',
+        'sensor.cyberpower_load',
+        'sensor.cyberpower_battery_charge',
+        'sensor.cyberpower_battery_runtime',
+        'sensor.cyberpower_input_voltage',
+        'sensor.cyberpower_output_voltage',
+      ],
+      'graph': ['sensor.cyberpower_load', 'sensor.cyberpower_battery_charge'],
+    },
+  ]},
+  {'heading': 'Network', 'icon': 'mdi:lan', 'cards': [
+    {
+      'name': 'Gateway Pro',
+      'image': '/local/images/devices/unifi_gateway_pro.png',
+      'image_fit': 'contain',
+      'icon': 'mdi:router-network',
+      'tracker': 'device_tracker.server_room_gateway_pro',
+      'stats': ['sensor.server_room_gateway_pro_cpu_utilization', 'sensor.server_room_gateway_pro_memory_utilization'],
+      'entities': [
+        'device_tracker.server_room_gateway_pro',
+        'sensor.server_room_gateway_pro_state',
+        'sensor.server_room_gateway_uptime',
+        'sensor.server_room_gateway_pro_cpu_utilization',
+        'sensor.server_room_gateway_pro_memory_utilization',
+        'button.server_room_gateway_pro_restart',
+      ],
+      'graph': ['sensor.server_room_gateway_pro_cpu_utilization', 'sensor.server_room_gateway_pro_memory_utilization'],
+    },{
+      'name': 'Speed Test',
+      'icon': 'mdi:speedometer',
+      'stats': ['sensor.speedtest_download', 'sensor.speedtest_upload'],
+      'icons': {'sensor.speedtest_download': 'mdi:arrow-down', 'sensor.speedtest_upload': 'mdi:arrow-up'},
+      'entities': [
+        'sensor.speedtest_download',
+        'sensor.speedtest_upload',
+        'sensor.speedtest_ping',
+      ],
+      'graph': ['sensor.speedtest_download', 'sensor.speedtest_upload', 'sensor.speedtest_ping'],
+    },{
+      'name': 'Server Room Switch',
+      'image': '/local/images/devices/unifi_16port_switch_2.png',
+      'image_fit': 'contain',
+      'icon': 'mdi:switch',
+      'tracker': 'device_tracker.server_room_16_port_poe_switch',
+      'stats': ['sensor.server_room_switch_temperature', 'sensor.server_room_16_port_poe_switch_cpu_utilization'],
+      'entities': [
+        'device_tracker.server_room_16_port_poe_switch',
+        'sensor.server_room_16_port_poe_switch_state',
+        'sensor.server_room_switch_uptime',
+        'sensor.server_room_switch_temperature',
+        'sensor.server_room_16_port_poe_switch_cpu_utilization',
+        'sensor.server_room_16_port_poe_switch_memory_utilization',
+        'button.server_room_16_port_poe_switch_restart',
+      ],
+      'graph': ['sensor.server_room_switch_temperature', 'sensor.server_room_16_port_poe_switch_cpu_utilization'],
+    },{
+      'name': 'Bonus Room Switch',
+      'image': '/local/images/devices/unifi_16port_switch_2.png',
+      'image_fit': 'contain',
+      'icon': 'mdi:switch',
+      'tracker': 'device_tracker.bonus_room_16_port_poe_switch',
+      'stats': ['sensor.bonus_room_switch_temperature', 'sensor.bonus_room_16_port_poe_switch_cpu_utilization'],
+      'entities': [
+        'device_tracker.bonus_room_16_port_poe_switch',
+        'sensor.bonus_room_16_port_poe_switch_state',
+        'sensor.bonus_room_switch_uptime',
+        'sensor.bonus_room_switch_temperature',
+        'sensor.bonus_room_16_port_poe_switch_cpu_utilization',
+        'sensor.bonus_room_16_port_poe_switch_memory_utilization',
+        'sensor.upstairs_server_room_lywsdcgq_temperature',
+        'sensor.upstairs_server_room_lywsdcgq_humidity',
+        'button.bonus_room_16_port_poe_switch_restart',
+      ],
+      'graph': ['sensor.bonus_room_switch_temperature', 'sensor.upstairs_server_room_lywsdcgq_temperature'],
+    },{
+      'name': 'Office Flex Mini',
+      'image': '/local/images/devices/flex_mini.png',
+      'image_fit': 'contain',
+      'icon': 'mdi:switch',
+      'tracker': 'device_tracker.usmini',
+      'stats': ['sensor.office_flex_mini_cpu_utilization', 'sensor.office_flex_mini_memory_utilization'],
+      'entities': [
+        'device_tracker.usmini',
+        'sensor.office_flex_mini_state',
+        'sensor.office_flex_mini_uptime',
+        'sensor.office_flex_mini_cpu_utilization',
+        'sensor.office_flex_mini_memory_utilization',
+        'button.office_flex_mini_restart',
+      ],
+    },{
+      'name': 'Entertainment Center Flex Mini',
+      'image': '/local/images/devices/flex_mini.png',
+      'image_fit': 'contain',
+      'icon': 'mdi:switch',
+      'tracker': 'device_tracker.usmini_2',
+      'update': 'update.unifi_device_update_78_45_58_47_ed_65',
+      'stats': ['sensor.entertainment_center_flex_mini_cpu_utilization', 'sensor.entertainment_center_flex_mini_memory_utilization'],
+      'entities': [
+        'device_tracker.usmini_2',
+        'sensor.entertainment_center_flex_mini_state',
+        'sensor.entertainment_center_flex_mini_uptime',
+        'sensor.entertainment_center_flex_mini_cpu_utilization',
+        'sensor.entertainment_center_flex_mini_memory_utilization',
+        'update.unifi_device_update_78_45_58_47_ed_65',
+        'button.entertainment_center_flex_mini_restart',
+      ],
+    },{
+      'name': 'Server Room AC Lite',
+      'image': '/local/images/devices/unifi_aclite.png',
+      'image_fit': 'contain',
+      'icon': 'mdi:access-point',
+      'tracker': 'device_tracker.hall_closet_ac_lite',
+      'stats': ['sensor.server_room_ac_lite_cpu_utilization', 'sensor.server_room_ac_lite_memory_utilization'],
+      'entities': [
+        'device_tracker.hall_closet_ac_lite',
+        'sensor.server_room_ac_lite_state',
+        'sensor.server_room_ac_lite_uptime',
+        'sensor.server_room_ac_lite_cpu_utilization',
+        'sensor.server_room_ac_lite_memory_utilization',
+        'button.server_room_ac_lite_restart',
+      ],
+    },{
+      'name': 'Hall Closet U6 Lite',
+      'image': '/local/images/devices/unifi_aclite.png',
+      'image_fit': 'contain',
+      'icon': 'mdi:access-point',
+      'tracker': 'device_tracker.hall_closet_ac_lite_2',
+      'stats': ['sensor.hall_closet_ac_lite_cpu_utilization', 'sensor.hall_closet_ac_lite_memory_utilization'],
+      'entities': [
+        'device_tracker.hall_closet_ac_lite_2',
+        'sensor.hall_closet_ac_lite_state',
+        'sensor.hall_closet_ac_lite_uptime',
+        'sensor.hall_closet_ac_lite_cpu_utilization',
+        'sensor.hall_closet_ac_lite_memory_utilization',
+        'button.hall_closet_ac_lite_restart',
+      ],
+    },{
+      'name': 'Garage AC Lite',
+      'image': '/local/images/devices/unifi_aclite.png',
+      'image_fit': 'contain',
+      'icon': 'mdi:access-point',
+      'tracker': 'device_tracker.garage_ac_lite',
+      'stats': ['sensor.garage_ac_lite_cpu_utilization', 'sensor.garage_ac_lite_memory_utilization'],
+      'entities': [
+        'device_tracker.garage_ac_lite',
+        'sensor.garage_ac_lite_state',
+        'sensor.garage_ac_lite_uptime',
+        'sensor.garage_ac_lite_cpu_utilization',
+        'sensor.garage_ac_lite_memory_utilization',
+        'button.garage_ac_lite_restart',
+      ],
+    },
+  ]},
+  {'heading': 'Devices', 'icon': 'mdi:devices', 'cards': [
+    {
+      'name': 'ESPHome',
+      'icon': 'mdi:chip',
+      'view': 'esphome',
+    },{
+      'name': 'HP LaserJet M402n',
+      'image': '/local/images/devices/laserjet_m402n.png',
+      'image_fit': 'contain',
+      'image_scale': 0.75,
+      'icon': 'mdi:printer',
+      'tracker': 'binary_sensor.office_hp_laserjet_m402n_ethernet',
+      'stats': ['sensor.office_hp_laserjet_m402n_black_level', 'sensor.office_hp_laserjet_m402n_status'],
+      'entities': [
+        'binary_sensor.office_hp_laserjet_m402n_ethernet',
+        'sensor.office_hp_laserjet_m402n_status',
+        'sensor.office_hp_laserjet_m402n_black_level',
+        'sensor.office_hp_laserjet_m402n_black_pages_remaining',
+        'sensor.office_hp_laserjet_m402n_printed_pages',
+        'sensor.office_hp_laserjet_m402n_paper_jams',
+      ],
+    },{
+      'name': 'Batteries',
+      'image': '/local/images/batteries.png',
+      'stats': ['sensor.batteries_low', 'sensor.batteries_unavailable'],
+      'icon': 'mdi:battery',
+      'view': 'batteries',
+    },
+  ]},
+] %}
+
+{#-
+  The ESPHome subview: a section per node. 'online' is the entity that goes
+  unavailable when the node is offline (counted on the card), 'update' its
+  firmware update (counted while on), 'entities' its tiles.
+-#}
+{%- set esphome_nodes = [
+  {'name': 'Doorbell', 'online': 'sensor.doorbell_uptime', 'update': 'update.doorbell_firmware', 'entities': [
+    'sensor.doorbell_uptime', 'sensor.doorbell_wifi_signal', 'sensor.doorbell_ip', 'switch.doorbell_restart']},
+  {'name': 'Bonus Room ESP32', 'online': 'sensor.bonus_room_esp32_ethernet_uptime', 'update': 'update.bonus_room_esp32_firmware', 'entities': [
+    'sensor.bonus_room_esp32_ethernet_uptime', 'sensor.bonus_room_esp32_free_memory', 'switch.bonus_room_esp32_restart']},
+  {'name': 'Dining Room ESP32', 'online': 'sensor.dining_room_esp32_ethernet_uptime', 'update': 'update.dining_room_esp32_firmware', 'entities': [
+    'sensor.dining_room_esp32_ethernet_uptime', 'sensor.dining_room_esp32_free_memory', 'switch.dining_room_esp32_restart']},
+  {'name': 'Kitchen ESP32', 'online': 'sensor.kitchen_esp32_ethernet_uptime', 'update': 'update.kitchen_esp32_firmware', 'entities': [
+    'sensor.kitchen_esp32_ethernet_uptime', 'sensor.kitchen_esp32_free_memory', 'switch.kitchen_esp32_restart']},
+  {'name': 'Master Closet ESP32', 'online': 'sensor.master_bedroom_esp32_ethernet_uptime', 'update': 'update.master_closet_esp32_firmware', 'entities': [
+    'sensor.master_bedroom_esp32_ethernet_uptime', 'sensor.master_bedroom_esp32_free_memory', 'switch.master_bedroom_esp32_restart']},
+  {'name': 'Game Room ESP32', 'online': 'sensor.game_room_esp32_ethernet_uptime', 'update': 'update.game_room_esp32_firmware', 'entities': [
+    'sensor.game_room_esp32_ethernet_uptime', 'sensor.game_room_esp32_free_memory', 'switch.game_room_esp32_restart']},
+  {'name': 'Office D1 Mini', 'online': 'sensor.office_d1_mini_ethernet_uptime', 'update': 'update.office_d1_mini_firmware', 'entities': [
+    'sensor.office_d1_mini_ethernet_uptime', 'switch.office_d1_mini_restart']},
+  {'name': 'Test BME280', 'online': 'sensor.test_temperature_bme280_temperature', 'update': 'update.test_temperature_bme280_firmware', 'entities': [
+    'device_tracker.test_temperature_bme280', 'sensor.test_temperature_bme280_temperature']},
+] %}
+
+{#-
+  The Batteries subview's tiles, by name. packages/battery_status.yaml
+  counts the same list for the card; keep the two in step. A battery is low at 20% or less,
+  or when a low-battery binary sensor is on; dead when 0, unknown or
+  unavailable. Phones, the iPad, the Roomba and the UPS are left out.
+-#}
+{%- set batteries = [
+  {'entity': 'sensor.bonus_room_cgdk2_battery', 'name': 'Bonus Room CGDK2'},
+  {'entity': 'sensor.upstairs_server_room_lywsdcgq_battery', 'name': 'Bonus Server Room LYWSDCGQ'},
+  {'entity': 'sensor.deck_motion_sensor_battery', 'name': 'Deck Motion Sensor'},
+  {'entity': 'sensor.plant_sensor_2_battery', 'name': 'Dining Room Plant Sensor'},
+  {'entity': 'sensor.garage_door_entrance_sensor_battery_level', 'name': 'Garage Door Entrance Sensor'},
+  {'entity': 'sensor.passenger_door_battery', 'name': 'Garage Passenger Door'},
+  {'entity': 'sensor.garage_refrigerator_lywsdcgq_battery', 'name': 'Garage Refrigerator LYWSDCGQ'},
+  {'entity': 'sensor.guest_bathroom_left_sink_battery_level', 'name': 'Guest Bathroom Left Sink'},
+  {'entity': 'sensor.guest_bathroom_right_sink_battery_level', 'name': 'Guest Bathroom Right Sink'},
+  {'entity': 'sensor.jims_button_battery', 'name': "Jim's Button"},
+  {'entity': 'sensor.kitchen_lywsdcgq_battery', 'name': 'Kitchen LYWSDCGQ'},
+  {'entity': 'sensor.kitchen_sink_battery_level', 'name': 'Kitchen Sink'},
+  {'entity': 'sensor.right_sink_battery_level', 'name': "Lindsay's Sink"},
+  {'entity': 'sensor.lindsays_button_battery', 'name': "Lindsay's Button"},
+  {'entity': 'sensor.main_entrance_door_sensor_battery_level', 'name': 'Main Door Entrance Sensor'},
+  {'entity': 'sensor.master_bathroom_lywsdcgq_battery', 'name': 'Master Bathroom LYWSDCGQ'},
+  {'entity': 'sensor.master_bedroom_lywsdcgq_battery', 'name': 'Master Bedroom LYWSDCGQ'},
+  {'entity': 'sensor.mikes_button_battery', 'name': "Mike's Button"},
+  {'entity': 'sensor.mikes_cube_battery', 'name': "Mike's Cube"},
+  {'entity': 'sensor.left_sink_battery_level', 'name': "Mike's Sink"},
+  {'entity': 'sensor.smart_lock_ultra_battery_2', 'name': 'Mud Room Smart Lock'},
+  {'entity': 'sensor.name_tag_battery', 'name': 'Name Tag'},
+  {'entity': 'sensor.awtrix_bb2ff0_battery', 'name': 'Office AWTRIX'},
+  {'entity': 'sensor.powder_room_sink_battery_level', 'name': 'Powder Room Sink'},
+  {'entity': 'sensor.server_room_door_battery', 'name': 'Server Room Door'},
+  {'entity': 'binary_sensor.sliding_door_battery', 'name': 'Sliding Door Entrance Sensor'},
+  {'entity': 'sensor.water_heater_battery_level', 'name': 'Water Heater'},
+  {'entity': 'sensor.workshop_button_battery', 'name': 'Workshop Button'},
+] %}

@@ -1,0 +1,63 @@
+# lovelace_gen
+# A device on the Status view: Room Summary Card (HACS:
+# homeassistant-extras/room-summary-card), 2 per row, opening the device's
+# subview.
+#   - room icon: 'main' (the tracker, else the update, else the first stat)
+#     with the device's 'icon', lit while it's on (home, connected). Hidden
+#     when the device has an 'image', which is then the card's background.
+#     'image_fit' sets how it fills the card (by UIX; the card's own is
+#     cover, which crops wide pictures); 'image_scale' (e.g. 0.75) shrinks
+#     it inside the card.
+#   - small icons: the 'tracker' and the 'update', each opening more-info
+#   - stats: the 'stats' sensors, with their icon from 'icons' if it has one
+#   - 'title', if any (an HA template), replaces the name shown (by UIX,
+#     live; 'name' stays the card's own)
+#   - 'area' is a made-up id (status_<path>) that matches no real area, so
+#     the card picks up nothing on its own (no area sensors, lights or
+#     problem entities)
+# Variables:
+#   device           name, icon, image, image_fit, image_scale, tracker,
+#                    update, stats, icons, main, title
+#   path             the subview's path (also the made-up area id)
+#   navigation_path  where the card goes (its subview)
+{%- set go = {'action': 'navigate', 'navigation_path': navigation_path} %}
+{%- set info = {'action': 'more-info'} %}
+{%- set ns = namespace(icons=[], stats=[]) %}
+{%- for e in [device.get('tracker'), device.get('update')] if e %}
+  {%- set ns.icons = ns.icons + [{'entity_id': e, 'tap_action': info}] %}
+{%- endfor %}
+{%- set icons = device.get('icons', {}) %}
+{%- set ns.stats = [] %}
+{%- for s in device.stats | default([]) %}
+  {%- set ns.stats = ns.stats + [{'entity_id': s, 'icon': icons[s]} if s in icons else s] %}
+{%- endfor %}
+{%- set card = {
+  'type': 'custom:room-summary-card',
+  'area': 'status_' ~ path,
+  'area_name': device.name,
+  'navigate': navigation_path,
+  'features': ['exclude_default_entities', 'hide_area_stats'],
+  'entities': ns.icons,
+  'sensors': ns.stats,
+  'sensor_classes': [],
+  'problem': {'display': 'active_only'},
+  'actions': {'tap_action': go},
+  'entity': {'entity_id': device.main, 'icon': device.icon, 'tap_action': go},
+  'grid_options': {'columns': 6, 'rows': 'auto'},
+} %}
+{%- if device.image is defined %}
+  {%- set card = dict(card, background={'image': device.image}, features=card.features + ['hide_room_icon']) %}
+{%- endif %}
+{%- set title = '.name { font-size: 0 !important; } .name::after { content: "' ~ device.title ~ '"; font-size: clamp(1.2rem, 6cqw, 2rem); }' if device.title is defined else '' %}
+{%- if device.image is defined and (device.image_fit is defined or device.image_scale is defined) %}
+  {%- set img = ('object-fit: ' ~ device.image_fit ~ ' !important; ' if device.image_fit is defined else '')
+    ~ ('transform: scale(' ~ device.image_scale ~ '); ' if device.image_scale is defined else '') %}
+  {%- set style = {'room-background-image $ hui-image $': 'img { ' ~ img ~ '}'} %}
+  {%- if title %}
+    {%- set style = dict(style, **{'.': title}) %}
+  {%- endif %}
+  {%- set card = dict(card, uix={'style': style}) %}
+{%- elif title %}
+  {%- set card = dict(card, uix={'style': title}) %}
+{%- endif %}
+{{ card | tojson }}

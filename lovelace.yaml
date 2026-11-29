@@ -76,6 +76,14 @@ dashboards:
     require_admin: true
     filename: ui-status.yaml
 
+  ui-status-v2:
+    mode: yaml
+    title: Status v2
+    icon: mdi:home-search
+    show_in_sidebar: true
+    require_admin: true
+    filename: ui-status-v2.yaml
+
   ui-home-v2:
     mode: yaml
     title: Home

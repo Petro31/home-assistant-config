@@ -1,0 +1,3 @@
+title: Status
+
+views: !include lovelace_v2/views/status.yaml

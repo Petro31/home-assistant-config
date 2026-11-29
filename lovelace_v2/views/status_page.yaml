@@ -1,0 +1,39 @@
+# lovelace_gen
+# A Status v2 view (sections). Each section is a heading, then its cards in
+# this order:
+#   devices  device cards (cards/device.yaml variables)
+#   tiles    tile cards (cards/tile.yaml variables)
+#   cards    any other cards, as they are
+# Variables:
+#   name, icon, path
+#   back_path    makes it a subview with a back arrow to this path
+#   max_columns  default 2
+#   sections     [{'heading', 'icon', 'devices', 'tiles', 'cards'}]
+title: {{ name | tojson }}
+path: {{ path }}
+icon: {{ icon }}
+{%- if back_path is defined %}
+subview: true
+back_path: {{ back_path }}
+{%- endif %}
+type: sections
+max_columns: {{ max_columns | default(2) }}
+sections:
+{%- for section in sections %}
+- type: grid
+  cards:
+  {%- set heading = {'type': 'heading', 'heading': section.heading} %}
+  {%- if section.icon is defined %}
+    {%- set heading = dict(heading, icon=section.icon) %}
+  {%- endif %}
+  - {{ heading | tojson }}
+  {%- for device in section.devices | default([]) %}
+  - !include ['../cards/device.yaml', {{ device | tojson }}]
+  {%- endfor %}
+  {%- for tile in section.tiles | default([]) %}
+  - !include ['../cards/tile.yaml', {{ tile | tojson }}]
+  {%- endfor %}
+  {%- for card in section.cards | default([]) %}
+  - {{ card | tojson }}
+  {%- endfor %}
+{%- endfor %}

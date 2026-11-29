@@ -1,0 +1,115 @@
+# Battery status: counts of the household's batteries that are low (20% or
+# less, or a low-battery binary sensor on) and that are unavailable (unknown
+# or unavailable), for the Batteries card on the Status v2 dashboard. Each
+# lists the batteries it counts in its entity_id attribute.
+#
+# The battery list matches 'batteries' in lovelace_v2/data/status.jinja
+# (which also names them); keep the two in step. Phones, the iPad, the
+# Roomba and the UPS are left out.
+#
+# External entities used:
+#   Matter (matter)
+#     Mud Room: Smart Lock Ultra (5633d9346d98cb107f431374c03ec411)
+#       sensor.smart_lock_ultra_battery_2
+#   MQTT (mqtt)
+#     Car Bays: Passenger Door (1a1c7fe039811a22d14f48d611d4bccf)
+#       sensor.passenger_door_battery
+#     Deck: Motion Sensor (0b9f44e7f25faeea6cc4cc5a9c602ba8)
+#       sensor.deck_motion_sensor_battery
+#     Living Room: Jims Button (752d5ae3539edc56c1a3fd1ad4f31457)
+#       sensor.jims_button_battery
+#     Living Room: Lindsays Button (caf9027764529cfc3cf0bdbd4a684b78)
+#       sensor.lindsays_button_battery
+#     Living Room: Mikes Button (3a3d5f79a66e83d2f621f04a533196d1)
+#       sensor.mikes_button_battery
+#     Living Room: Mikes Cube (e43c8cddf98acaa7818c353b98e8f5bb)
+#       sensor.mikes_cube_battery
+#     Office: awtrix_bb2ff0 (90eda99cf5e8750950220a03cf4a3fb0)
+#       sensor.awtrix_bb2ff0_battery
+#     Server Room: Door (5987fbb1e62f0976c511c6b10b8a0dd2)
+#       sensor.server_room_door_battery
+#     Workshop: Button (d28d2d7e3d14e06e7c47c84924abf8d7)
+#       sensor.workshop_button_battery
+#   OpenDisplay (opendisplay)
+#     No area: Name Tag (864dd38168e4fcde4195b40950d3337c)
+#       sensor.name_tag_battery
+#   Qingping (qingping)
+#     Bonus Bedroom: CGDK2 (BC8A) (70c6fb2c7c1a0e4f2af8f62f22772224)
+#       sensor.bonus_room_cgdk2_battery
+#   Xiaomi BLE (xiaomi_ble)
+#     Dining Room: Plant Sensor (4BDB) (cd289252effa37394a8fab6d322730d9)
+#       sensor.plant_sensor_2_battery
+#     Garage Refridgerator: LYWSDCGQ (BDD7) (564558fcf544046242e54be93bffd6b7)
+#       sensor.garage_refrigerator_lywsdcgq_battery
+#     Kitchen: LYWSDCGQ (B721) (e68aad4abd3f8f61f3b5a14cc9a6fa53)
+#       sensor.kitchen_lywsdcgq_battery
+#     Master Bathroom: LYWSDCGQ (C4B9) (496303931d7efbad6a29b98ef9ec9871)
+#       sensor.master_bathroom_lywsdcgq_battery
+#     Master Bedroom: LYWSDCGQ (BF45) (ad90dd39ccefdb5f3ebd890087414af6)
+#       sensor.master_bedroom_lywsdcgq_battery
+#     Server Closet: LYWSDCGQ (B70A) (29417c7626fd86f0e526912ac987a700)
+#       sensor.upstairs_server_room_lywsdcgq_battery
+#   Z-Wave JS (zwave_js)
+#     Basement: Water Heater (0893f151a4a002b578d76a71f0b65a1a)
+#       sensor.water_heater_battery_level
+#     Dining Room: Sliding Door Sensor (96c33c075f7520d8509dce99763e33f9)
+#       binary_sensor.sliding_door_battery
+#     Foyer: Main Door (748b79a9955dbea443c201351770498e)
+#       sensor.main_entrance_door_sensor_battery_level
+#     Guest Bathroom: Left Sink (94884f51dce0f10dd6e9781c47d058c9)
+#       sensor.guest_bathroom_left_sink_battery_level
+#     Guest Bathroom: Right Sink (673002a58aff94ce51ce5bee63cace81)
+#       sensor.guest_bathroom_right_sink_battery_level
+#     Kitchen: Sink (d912ccf04a02835ba39bc1c17518188f)
+#       sensor.kitchen_sink_battery_level
+#     Master Bathroom: Lindsay's Sink (33d2f7c4f33987ee6a0ee0d2935f0ce1)
+#       sensor.right_sink_battery_level
+#     Master Bathroom: Mike's Sink (427e0283e67cb9e76e3a1c17cca12c52)
+#       sensor.left_sink_battery_level
+#     Mud Room: Entrance (675d12fe786e505ebd8d1d22ad0fb6b3)
+#       sensor.garage_door_entrance_sensor_battery_level
+#     Powder Room: Sink (ca4aad333e2887867d16174b275097e0)
+#       sensor.powder_room_sink_battery_level
+#
+# Entities created by this package:
+#   sensor.batteries_low
+#   sensor.batteries_unavailable
+
+template:
+- sensor:
+  - unique_id: e68700a0-4563-4d96-8070-bfffdc482848
+    name: Batteries Low
+    default_entity_id: sensor.batteries_low
+    icon: mdi:battery-10
+    unit_of_measurement: low
+    variables:
+      entities: &batteries [sensor.bonus_room_cgdk2_battery, sensor.upstairs_server_room_lywsdcgq_battery, sensor.deck_motion_sensor_battery, sensor.plant_sensor_2_battery, sensor.garage_door_entrance_sensor_battery_level, sensor.passenger_door_battery, sensor.garage_refrigerator_lywsdcgq_battery, sensor.guest_bathroom_left_sink_battery_level, sensor.guest_bathroom_right_sink_battery_level, sensor.jims_button_battery, sensor.kitchen_lywsdcgq_battery, sensor.kitchen_sink_battery_level, sensor.right_sink_battery_level, sensor.lindsays_button_battery, sensor.main_entrance_door_sensor_battery_level, sensor.master_bathroom_lywsdcgq_battery, sensor.master_bedroom_lywsdcgq_battery, sensor.mikes_button_battery, sensor.mikes_cube_battery, sensor.left_sink_battery_level, sensor.smart_lock_ultra_battery_2, sensor.name_tag_battery, sensor.awtrix_bb2ff0_battery, sensor.powder_room_sink_battery_level, sensor.server_room_door_battery, binary_sensor.sliding_door_battery, sensor.water_heater_battery_level, sensor.workshop_button_battery]
+      low: >
+        {%- set ns = namespace(low=[]) %}
+        {%- for e in entities if has_value(e) %}
+          {%- set s = states(e) %}
+          {%- if s == 'on' or (s | is_number and s | float <= 20) %}
+            {%- set ns.low = ns.low + [e] %}
+          {%- endif %}
+        {%- endfor %}
+        {{ ns.low }}
+    state: >
+      {{ low | count }}
+    attributes:
+      entity_id: >
+        {{ low }}
+
+  - unique_id: 67145443-9c2d-4860-a8d5-59fbc6a53526
+    name: Batteries Unavailable
+    default_entity_id: sensor.batteries_unavailable
+    icon: mdi:battery-unknown
+    unit_of_measurement: unavailable
+    variables:
+      entities: *batteries
+      unavailable: >
+        {{ entities | reject('has_value') | list }}
+    state: >
+      {{ unavailable | count }}
+    attributes:
+      entity_id: >
+        {{ unavailable }}

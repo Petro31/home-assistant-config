@@ -1,0 +1,90 @@
+# lovelace_gen
+# Builds the view list for the Status v2 dashboard from data/status.jinja:
+# the Status view (a section of device cards per group), then each card's
+# subview. Every view is views/status_page.yaml.
+#
+# Includes take their variables as one JSON mapping:
+#   - !include ['file.yaml', <the variables, a mapping piped through tojson>]
+{%- from '/config/lovelace_v2/data/status.jinja' import status_groups, esphome_nodes, batteries %}
+{%- set dashboard = '/ui-status-v2' %}
+
+{#- A view path from a name: lowercase, spaces to underscores. #}
+{%- macro slug(name) %}{{ name | lower | replace(' ', '_') }}{% endmacro %}
+
+{#-
+  An HA template list literal of entity ids, single-quoted, so it can sit
+  inside device.yaml's double-quoted CSS title.
+#}
+{%- macro ids(list) %}['{{ list | join("','") }}']{% endmacro %}
+
+{#- ESPHome's title: how many nodes are offline and have updates. #}
+{%- set esphome_title = "{%- set off = " ~ ids(esphome_nodes | map(attribute='online') | list)
+  ~ " | select('is_state', 'unavailable') | list | count %}"
+  ~ "{%- set up = " ~ ids(esphome_nodes | map(attribute='update') | list)
+  ~ " | select('is_state', 'on') | list | count %}"
+  ~ "ESPHome{{ ' · ' ~ off ~ ' offline' if off }}{{ ' · ' ~ up ~ (' update' if up == 1 else ' updates') if up }}" %}
+
+{#- The Status view's sections, and each card's subview. #}
+{%- set main = namespace(sections=[], views=[]) %}
+{%- for group in status_groups %}
+  {%- set cards = namespace(list=[]) %}
+  {%- for d in group.cards %}
+    {%- set path = slug(d.name) %}
+    {%- set device = dict(d) %}
+    {%- if d.view is defined and d.view == 'esphome' %}
+      {%- set device = dict(device, main='update.esphome_update', title=esphome_title) %}
+      {%- set sections = [] %}
+      {%- for node in esphome_nodes %}
+        {%- set tiles = [] %}
+        {%- for e in [node['update']] + node.entities %}
+          {%- set _ = tiles.append({'entity': e}) %}
+        {%- endfor %}
+        {%- set _ = sections.append({'heading': node.name, 'tiles': tiles}) %}
+      {%- endfor %}
+    {%- elif d.view is defined and d.view == 'batteries' %}
+      {%- set device = dict(device, main=d.stats[0]) %}
+      {%- set tiles = [] %}
+      {%- for b in batteries %}
+        {%- set _ = tiles.append({'entity': b.entity, 'card': {'name': b.name}}) %}
+      {%- endfor %}
+      {%- set low = {
+        'type': 'entity-filter',
+        'entities': batteries,
+        'conditions': [{'condition': 'or', 'conditions': [
+          {'condition': 'numeric_state', 'below': 21},
+          {'condition': 'state', 'state': ['on', 'unknown', 'unavailable']},
+        ]}],
+        'show_empty': false,
+        'card': {'type': 'entities', 'title': 'Low or dead'},
+        'grid_options': {'columns': 12, 'rows': 'auto'},
+      } %}
+      {%- set sections = [{'heading': 'Batteries', 'cards': [low], 'tiles': tiles}] %}
+    {%- else %}
+      {%- set device = dict(device, main=d.get('tracker') or d.get('update') or (d.get('stats') or d.entities)[0]) %}
+      {%- set tiles = [] %}
+      {%- for e in d.entities %}
+        {%- set _ = tiles.append({'entity': e, 'card': {'icon': d.icons[e]}} if e in d.get('icons', {}) else {'entity': e}) %}
+      {%- endfor %}
+      {%- set sections = [{'heading': d.name, 'icon': d.icon, 'tiles': tiles}] %}
+      {%- if d.graph is defined %}
+        {%- set _ = sections.append({'heading': 'History', 'icon': 'mdi:chart-line', 'cards': [{
+          'type': 'history-graph', 'entities': d.graph, 'hours_to_show': 24,
+          'grid_options': {'columns': 12, 'rows': 'auto'},
+        }]}) %}
+      {%- endif %}
+    {%- endif %}
+    {%- set cards.list = cards.list + [{'device': device, 'path': path, 'navigation_path': dashboard ~ '/' ~ path}] %}
+    {%- set main.views = main.views + [{
+      'name': d.name, 'icon': d.icon, 'path': path, 'back_path': dashboard ~ '/status',
+      'sections': sections,
+    }] %}
+  {%- endfor %}
+  {%- set main.sections = main.sections + [{'heading': group.heading, 'icon': group.icon, 'devices': cards.list}] %}
+{%- endfor %}
+- !include ['status_page.yaml', {{ {
+    'name': 'Status', 'icon': 'mdi:home-search', 'path': 'status', 'max_columns': 3,
+    'sections': main.sections,
+  } | tojson }}]
+{%- for view in main.views %}
+- !include ['status_page.yaml', {{ view | tojson }}]
+{%- endfor %}
