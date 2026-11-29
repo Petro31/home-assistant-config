@@ -762,7 +762,7 @@
     'idle': 'Off',
   },{
     'name': 'Echos',
-    'icon': 'mdi:amazon-alexa',
+    'icon': 'fab:amazon',
     'view': 'echos',
     'status': "{{ state_attr('sensor.alexa_last_tts', 'text') | default('', true) | truncate(60) or 'No announcements' }}",
   },{
