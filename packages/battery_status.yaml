@@ -39,7 +39,7 @@
 #   Xiaomi BLE (xiaomi_ble)
 #     Dining Room: Plant Sensor (4BDB) (cd289252effa37394a8fab6d322730d9)
 #       sensor.plant_sensor_2_battery
-#     Garage Refridgerator: LYWSDCGQ (BDD7) (564558fcf544046242e54be93bffd6b7)
+#     Garage Refrigerator: LYWSDCGQ (BDD7) (564558fcf544046242e54be93bffd6b7)
 #       sensor.garage_refrigerator_lywsdcgq_battery
 #     Kitchen: LYWSDCGQ (B721) (e68aad4abd3f8f61f3b5a14cc9a6fa53)
 #       sensor.kitchen_lywsdcgq_battery
