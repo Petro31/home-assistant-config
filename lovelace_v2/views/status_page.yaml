@@ -8,7 +8,8 @@
 #   name, icon, path
 #   back_path    makes it a subview with a back arrow to this path
 #   max_columns  default 2
-#   sections     [{'heading', 'icon', 'devices', 'tiles', 'cards'}]
+#   sections     [{'heading', 'icon', 'devices', 'tiles', 'cards',
+#                'visibility' (the section's conditions)}]
 title: {{ name | tojson }}
 path: {{ path }}
 icon: {{ icon }}
@@ -21,6 +22,9 @@ max_columns: {{ max_columns | default(2) }}
 sections:
 {%- for section in sections %}
 - type: grid
+  {%- if section.visibility is defined %}
+  visibility: {{ section.visibility | tojson }}
+  {%- endif %}
   cards:
   {%- set heading = {'type': 'heading', 'heading': section.heading} %}
   {%- if section.icon is defined %}

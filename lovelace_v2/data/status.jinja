@@ -323,38 +323,41 @@
 ] %}
 
 {#-
-  The Batteries subview's tiles, by name. packages/battery_status.yaml
-  counts the same list for the card; keep the two in step. A battery is low at 20% or less,
-  or when a low-battery binary sensor is on; dead when 0, unknown or
-  unavailable. Phones, the iPad, the Roomba and the UPS are left out.
+  The Batteries subview's tiles: a section per 'area' (HA's area for the
+  battery's device; A-Z, then those with none), each sorted by name. 'name'
+  is the name within its area; the Low or dead list puts the area first.
+  packages/battery_status.yaml counts the same list for the card; keep the
+  two in step. A battery is low at 20% or less, or when a low-battery
+  binary sensor is on; dead when 0, unknown or unavailable. Phones, the
+  iPad, the Roomba and the UPS are left out.
 -#}
 {%- set batteries = [
-  {'entity': 'sensor.bonus_room_cgdk2_battery', 'name': 'Bonus Room CGDK2'},
-  {'entity': 'sensor.upstairs_server_room_lywsdcgq_battery', 'name': 'Bonus Server Room LYWSDCGQ'},
-  {'entity': 'sensor.deck_motion_sensor_battery', 'name': 'Deck Motion Sensor'},
-  {'entity': 'sensor.plant_sensor_2_battery', 'name': 'Dining Room Plant Sensor'},
-  {'entity': 'sensor.garage_door_entrance_sensor_battery_level', 'name': 'Garage Door Entrance Sensor'},
-  {'entity': 'sensor.passenger_door_battery', 'name': 'Garage Passenger Door'},
-  {'entity': 'sensor.garage_refrigerator_lywsdcgq_battery', 'name': 'Garage Refrigerator LYWSDCGQ'},
-  {'entity': 'sensor.guest_bathroom_left_sink_battery_level', 'name': 'Guest Bathroom Left Sink'},
-  {'entity': 'sensor.guest_bathroom_right_sink_battery_level', 'name': 'Guest Bathroom Right Sink'},
-  {'entity': 'sensor.jims_button_battery', 'name': "Jim's Button"},
-  {'entity': 'sensor.kitchen_lywsdcgq_battery', 'name': 'Kitchen LYWSDCGQ'},
-  {'entity': 'sensor.kitchen_sink_battery_level', 'name': 'Kitchen Sink'},
-  {'entity': 'sensor.right_sink_battery_level', 'name': "Lindsay's Sink"},
-  {'entity': 'sensor.lindsays_button_battery', 'name': "Lindsay's Button"},
-  {'entity': 'sensor.main_entrance_door_sensor_battery_level', 'name': 'Main Door Entrance Sensor'},
-  {'entity': 'sensor.master_bathroom_lywsdcgq_battery', 'name': 'Master Bathroom LYWSDCGQ'},
-  {'entity': 'sensor.master_bedroom_lywsdcgq_battery', 'name': 'Master Bedroom LYWSDCGQ'},
-  {'entity': 'sensor.mikes_button_battery', 'name': "Mike's Button"},
-  {'entity': 'sensor.mikes_cube_battery', 'name': "Mike's Cube"},
-  {'entity': 'sensor.left_sink_battery_level', 'name': "Mike's Sink"},
-  {'entity': 'sensor.smart_lock_ultra_battery_2', 'name': 'Mud Room Smart Lock'},
+  {'entity': 'sensor.bonus_room_cgdk2_battery', 'name': 'CGDK2', 'area': 'Bonus Bedroom'},
+  {'entity': 'sensor.upstairs_server_room_lywsdcgq_battery', 'name': 'LYWSDCGQ', 'area': 'Server Closet'},
+  {'entity': 'sensor.deck_motion_sensor_battery', 'name': 'Motion Sensor', 'area': 'Deck'},
+  {'entity': 'sensor.plant_sensor_2_battery', 'name': 'Plant Sensor', 'area': 'Dining Room'},
+  {'entity': 'sensor.garage_door_entrance_sensor_battery_level', 'name': 'Garage Door Entrance Sensor', 'area': 'Mud Room'},
+  {'entity': 'sensor.passenger_door_battery', 'name': 'Passenger Door', 'area': 'Car Bays'},
+  {'entity': 'sensor.garage_refrigerator_lywsdcgq_battery', 'name': 'LYWSDCGQ', 'area': 'Garage Refridgerator'},
+  {'entity': 'sensor.guest_bathroom_left_sink_battery_level', 'name': 'Left Sink', 'area': 'Guest Bathroom'},
+  {'entity': 'sensor.guest_bathroom_right_sink_battery_level', 'name': 'Right Sink', 'area': 'Guest Bathroom'},
+  {'entity': 'sensor.jims_button_battery', 'name': "Jim's Button", 'area': 'Living Room'},
+  {'entity': 'sensor.kitchen_lywsdcgq_battery', 'name': 'LYWSDCGQ', 'area': 'Kitchen'},
+  {'entity': 'sensor.kitchen_sink_battery_level', 'name': 'Sink', 'area': 'Kitchen'},
+  {'entity': 'sensor.right_sink_battery_level', 'name': "Lindsay's Sink", 'area': 'Master Bathroom'},
+  {'entity': 'sensor.lindsays_button_battery', 'name': "Lindsay's Button", 'area': 'Living Room'},
+  {'entity': 'sensor.main_entrance_door_sensor_battery_level', 'name': 'Main Door Entrance Sensor', 'area': 'Foyer'},
+  {'entity': 'sensor.master_bathroom_lywsdcgq_battery', 'name': 'LYWSDCGQ', 'area': 'Master Bathroom'},
+  {'entity': 'sensor.master_bedroom_lywsdcgq_battery', 'name': 'LYWSDCGQ', 'area': 'Master Bedroom'},
+  {'entity': 'sensor.mikes_button_battery', 'name': "Mike's Button", 'area': 'Living Room'},
+  {'entity': 'sensor.mikes_cube_battery', 'name': "Mike's Cube", 'area': 'Living Room'},
+  {'entity': 'sensor.left_sink_battery_level', 'name': "Mike's Sink", 'area': 'Master Bathroom'},
+  {'entity': 'sensor.smart_lock_ultra_battery_2', 'name': 'Smart Lock', 'area': 'Mud Room'},
   {'entity': 'sensor.name_tag_battery', 'name': 'Name Tag'},
-  {'entity': 'sensor.awtrix_bb2ff0_battery', 'name': 'Office AWTRIX'},
-  {'entity': 'sensor.powder_room_sink_battery_level', 'name': 'Powder Room Sink'},
-  {'entity': 'sensor.server_room_door_battery', 'name': 'Server Room Door'},
-  {'entity': 'binary_sensor.sliding_door_battery', 'name': 'Sliding Door Entrance Sensor'},
-  {'entity': 'sensor.water_heater_battery_level', 'name': 'Water Heater'},
-  {'entity': 'sensor.workshop_button_battery', 'name': 'Workshop Button'},
+  {'entity': 'sensor.awtrix_bb2ff0_battery', 'name': 'AWTRIX', 'area': 'Office'},
+  {'entity': 'sensor.powder_room_sink_battery_level', 'name': 'Sink', 'area': 'Powder Room'},
+  {'entity': 'sensor.server_room_door_battery', 'name': 'Door', 'area': 'Server Room'},
+  {'entity': 'binary_sensor.sliding_door_battery', 'name': 'Sliding Door Entrance Sensor', 'area': 'Dining Room'},
+  {'entity': 'sensor.water_heater_battery_level', 'name': 'Water Heater', 'area': 'Basement'},
+  {'entity': 'sensor.workshop_button_battery', 'name': 'Button', 'area': 'Workshop'},
 ] %}

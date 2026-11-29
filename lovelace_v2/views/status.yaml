@@ -63,22 +63,44 @@
       {%- endfor %}
     {%- elif d.view is defined and d.view == 'batteries' %}
       {%- set device = dict(device, main=d.stats[0]) %}
-      {%- set tiles = [] %}
+      {#-
+        Low or dead first (shown only while sensor.batteries_low or
+        sensor.batteries_unavailable counts any; each named with its area
+        first), then a section per area, A-Z with the batteries in no area
+        last, each sorted by name.
+      #}
+      {%- set rows = [] %}
       {%- for b in batteries %}
-        {%- set _ = tiles.append({'entity': b.entity, 'card': {'name': b.name}}) %}
+        {%- set _ = rows.append({'entity': b.entity, 'name': ((b.area ~ ' ') if b.area is defined else '') ~ b.name}) %}
       {%- endfor %}
+      {%- set rows = rows | sort(attribute='name') %}
       {%- set low = {
         'type': 'entity-filter',
-        'entities': batteries,
+        'entities': rows,
         'conditions': [{'condition': 'or', 'conditions': [
           {'condition': 'numeric_state', 'below': 21},
           {'condition': 'state', 'state': ['on', 'unknown', 'unavailable']},
         ]}],
-        'show_empty': false,
-        'card': {'type': 'entities', 'title': 'Low or dead'},
+        'card': {'type': 'entities'},
         'grid_options': {'columns': 12, 'rows': 'auto'},
       } %}
-      {%- set sections = [{'heading': 'Batteries', 'cards': [low], 'tiles': tiles}] %}
+      {%- set sections = [{
+        'heading': 'Low or dead', 'icon': 'mdi:battery-alert', 'cards': [low],
+        'visibility': [{'condition': 'or', 'conditions': [
+          {'condition': 'numeric_state', 'entity': 'sensor.batteries_low', 'above': 0},
+          {'condition': 'numeric_state', 'entity': 'sensor.batteries_unavailable', 'above': 0},
+        ]}],
+      }] %}
+      {%- set areas = batteries | selectattr('area', 'defined') | map(attribute='area') | unique | sort | list %}
+      {%- for area in areas + [''] %}
+        {%- set tiles = [] %}
+        {%- for b in batteries | sort(attribute='name') if (b.area | default('')) == area %}
+          {%- set _ = tiles.append({'entity': b.entity, 'card': {'name': b.name}}) %}
+        {%- endfor %}
+        {%- if tiles %}
+          {%- set _ = sections.append({'heading': area or 'No area', 'tiles': tiles}) %}
+        {%- endif %}
+      {%- endfor %}
     {%- else %}
       {%- set device = dict(device, main=d.get('tracker') or d.get('update') or (d.get('stats') or d.entities)[0]) %}
       {%- set tiles = [] %}
