@@ -67,11 +67,12 @@
         Low or dead first (shown only while sensor.batteries_low or
         sensor.batteries_unavailable counts any; each named with its area
         first), then a section per area, A-Z with the batteries in no area
-        last, each sorted by name.
+        last, each sorted by name. Each shows when its state last updated
+        (the tile card can't show last_reported).
       #}
       {%- set rows = [] %}
       {%- for b in batteries %}
-        {%- set _ = rows.append({'entity': b.entity, 'name': ((b.area ~ ' ') if b.area is defined else '') ~ b.name}) %}
+        {%- set _ = rows.append({'entity': b.entity, 'name': ((b.area ~ ' ') if b.area is defined else '') ~ b.name, 'secondary_info': 'last-updated'}) %}
       {%- endfor %}
       {%- set rows = rows | sort(attribute='name') %}
       {%- set low = {
@@ -95,7 +96,7 @@
       {%- for area in areas + [''] %}
         {%- set tiles = [] %}
         {%- for b in batteries | sort(attribute='name') if (b.area | default('')) == area %}
-          {%- set _ = tiles.append({'entity': b.entity, 'card': {'name': b.name}}) %}
+          {%- set _ = tiles.append({'entity': b.entity, 'card': {'name': b.name, 'state_content': ['state', 'last_updated']}}) %}
         {%- endfor %}
         {%- if tiles %}
           {%- set _ = sections.append({'heading': area or 'No area', 'tiles': tiles}) %}
