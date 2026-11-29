@@ -15,7 +15,7 @@ cards:
   cards:
   - type: horizontal-stack
     cards:
-      - !include '../../lovelace/templates/buttons/edge.yaml'
+      - !include '../cards/remote/edge.yaml'
       - entity: switch.event_category_all
         icon: mdi:calendar-blank
         <<: &base
@@ -43,8 +43,8 @@ cards:
       - entity: switch.event_category_party
         icon: mdi:party-popper
         <<: *base
-      - !include '../../lovelace/templates/buttons/spacer.yaml'
-      - !include '../../lovelace/templates/buttons/edge.yaml'
+      - !include '../cards/remote/spacer.yaml'
+      - !include '../cards/remote/edge.yaml'
 
   - type: custom:auto-entities
     card:

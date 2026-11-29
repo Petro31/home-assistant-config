@@ -9,12 +9,12 @@
 {%- set sources_cols = 5 %}
 {%- set sources_rows = 2 %}
 {% set sources = [
-  {'entity':'switch.xbox_source', 'color': 'rgba(14, 122, 13)', 'template': '../../lovelace/templates/remote_icon_button.yaml'},
-  {'entity':'switch.playstation_source', 'color': 'rgba(102, 92, 190)', 'template': '../../lovelace/templates/remote_icon_button.yaml'},
-  {'entity':'switch.roku_source', 'color': 'rgba(105, 58, 147)', 'template': '../../lovelace/templates/remote_icon_button.yaml', 'icon': 'fapro:roku-r'},
-  {'entity':'switch.nintendo_switch_source', 'color': 'rgba(228, 0, 15)', 'template': '../../lovelace/templates/remote_icon_button.yaml'},
-  {'entity':'switch.chromecast_source', 'color': 'rgba(66,133,244)', 'template': '../../lovelace/templates/remote_icon_button.yaml'},
-  {'entity':'switch.alexa_source', 'color': 'rgba(49, 196, 243)', 'template': '../../lovelace/templates/remote_icon_button.yaml', 'icon': 'fab:amazon'},
+  {'entity':'switch.xbox_source', 'color': 'rgba(14, 122, 13)', 'template': '../cards/remote/remote_icon_button.yaml'},
+  {'entity':'switch.playstation_source', 'color': 'rgba(102, 92, 190)', 'template': '../cards/remote/remote_icon_button.yaml'},
+  {'entity':'switch.roku_source', 'color': 'rgba(105, 58, 147)', 'template': '../cards/remote/remote_icon_button.yaml', 'icon': 'fapro:roku-r'},
+  {'entity':'switch.nintendo_switch_source', 'color': 'rgba(228, 0, 15)', 'template': '../cards/remote/remote_icon_button.yaml'},
+  {'entity':'switch.chromecast_source', 'color': 'rgba(66,133,244)', 'template': '../cards/remote/remote_icon_button.yaml'},
+  {'entity':'switch.alexa_source', 'color': 'rgba(49, 196, 243)', 'template': '../cards/remote/remote_icon_button.yaml', 'icon': 'fab:amazon'},
 ] %}
 
 {%- set surround_cols = 5 %}
@@ -54,21 +54,21 @@ cards:
 - type: vertical-stack
   cards:
   - !include
-    - ../../lovelace/templates/headers/label.yaml
+    - ../cards/remote/label.yaml
     - content: 'Source'
   {%- for i in range(sources_cols * sources_rows) %}
   {%- set source = sources[i] %}
     {%- if i % sources_cols == 0 %}
   - type: horizontal-stack
     cards:
-    - !include '../../lovelace/templates/spacer_edge.yaml'
+    - !include '../cards/remote/spacer_edge.yaml'
     {%- endif %}
     {% if source %}
     - !include
       {%- if source.template %}
       - {{ source.template }}
       {%- else %}
-      - '../../lovelace/templates/remote/harmony/toggle.yaml'
+      - '../cards/remote/toggle.yaml'
       {%- endif %}
       - entity: {{ source.entity }}
         color: {{ source.color }}
@@ -76,10 +76,10 @@ cards:
         icon: {{ source.icon }}
         {%- endif %}
     {% else %}
-    - !include '../../lovelace/templates/buttons/spacer.yaml'
+    - !include '../cards/remote/spacer.yaml'
     {% endif %}
     {%- if i % sources_cols == sources_cols - 1 %}
-    - !include '../../lovelace/templates/spacer_edge.yaml'
+    - !include '../cards/remote/spacer_edge.yaml'
     {%- endif %}
   {%- endfor %}
 
@@ -88,7 +88,7 @@ cards:
 - type: vertical-stack
   cards:
   - !include
-    - ../../lovelace/templates/headers/label.yaml
+    - ../cards/remote/label.yaml
     - content: 'Surround Mode'
 
   {%- for i in range(surround_cols * surround_rows) %}
@@ -96,14 +96,14 @@ cards:
     {%- if i % surround_cols == 0 %}
   - type: horizontal-stack
     cards:
-    - !include '../../lovelace/templates/spacer_edge.yaml'
+    - !include '../cards/remote/spacer_edge.yaml'
     {%- endif %}
     {% if surround_mode %}
     - !include
       {%- if surround_mode.template %}
       - {{ surround_mode.template }}
       {%- else %}
-      - '../../lovelace/templates/remote/harmony/toggle.yaml'
+      - '../cards/remote/toggle.yaml'
       {%- endif %}
       - entity: {{ surround_mode.entity }}
         color: {{ surround_mode.color }}
@@ -111,9 +111,9 @@ cards:
         icon: {{ surround_mode.icon }}
         {%- endif %}
     {% else %}
-    - !include '../../lovelace/templates/buttons/spacer.yaml'
+    - !include '../cards/remote/spacer.yaml'
     {% endif %}
     {%- if i % surround_cols == surround_cols - 1 %}
-    - !include '../../lovelace/templates/spacer_edge.yaml'
+    - !include '../cards/remote/spacer_edge.yaml'
     {%- endif %}
   {%- endfor %}

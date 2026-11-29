@@ -52,7 +52,7 @@ New features go in `packages/` (see `packages/leak_detection.yaml` for the curre
 - `ui-home-v2.yaml`: **Home**, the system default dashboard (set in the UI; stored by HA, not in this repo). See [Home v2](#home-v2) below.
 - `ui-status.yaml`: **Status** (admin-only), at `/ui-status/`. See [Status v2](#status-v2) below.
 
-Both are built from `lovelace_v2/`: `data/` (the dashboards' data as Jinja literals), `views/` and `cards/`. The legacy Home dashboard (`ui-home.yaml`) was removed on 2026-11-29. Of its `lovelace/` folder only the templates that the copied legacy views (Drinks, Events, Remote and Remote Settings) still include are left, in `lovelace/templates/`; most are `custom:button-card` configs. `www/community/` is git-ignored.
+Both are built from `lovelace_v2/`: `data/` (the dashboards' data as Jinja literals), `views/` and `cards/`. The legacy Home dashboard (`ui-home.yaml`) was removed on 2026-11-29. Of its `lovelace/` folder only `lovelace/templates/headers/drink.yaml` (the Drinks header) is left. The `custom:button-card` templates that the copied Remote and Remote Settings views include are in `lovelace_v2/cards/remote/` (Events also uses its `edge.yaml` and `spacer.yaml`). `www/community/` is git-ignored.
 
 - Files whose first line is `# lovelace_gen` are rendered as Jinja by the `lovelace_gen` custom component ([docs and source](https://github.com/thomasloven/hass-lovelace_gen)) before YAML parsing. Fragments are included with variables via the list form of `!include`, filename first, then the variables as one mapping (in `lovelace_v2/`, a Jinja mapping piped through `tojson`, which is valid YAML):
   ```yaml
@@ -74,7 +74,7 @@ Both are built from `lovelace_v2/`: `data/` (the dashboards' data as Jinja liter
 
 To do:
 - [ ] Plants: figure out what to do with it. Since the Home button grid was removed, no summary card links to the Plants button, and it has no v2 view (the legacy Plants view went with the legacy dashboard), so v2 has no way to reach it.
-- [ ] Fully remove custom button-card from v2. It still comes in through the copied legacy views and their `lovelace/templates/` includes (e.g. Events' category buttons, the Drinks header). Echos was rebuilt as a sections view on 2026-11-29.
+- [ ] Fully remove custom button-card from v2. It still comes in through the copied legacy views: Remote and Remote Settings (`lovelace_v2/cards/remote/`), Events' category buttons and padding, and the Drinks header (`lovelace/templates/headers/drink.yaml`). Echos was rebuilt as a sections view on 2026-11-29.
 - [ ] Recreate the Events page (`lovelace_v2/views/events.yaml`, still a copy of the legacy Events view) in the v2 style.
 - [ ] Recreate the running program dashboard: the This Week subview (`lovelace_v2/views/this_week.yaml`, a copy of the legacy view; data from `packages/running_training_programs.yaml`) in the v2 style.
 
@@ -86,7 +86,7 @@ To do:
 
 `custom_components/` is **git-ignored**: changes there are not versioned in this repo. Several of these are the owner's own projects with separate upstream repos. Make real fixes there, not here.
 
-- Owner-maintained: `door_buddy`, `harmony_helper`, `multizone_controller` (upstream repos listed in `CLAUDE.local.md`). Their YAML config is in `packages/doors.yaml`, `packages/living_room/living_room_harmony.yaml`, and (multizone_controller) `packages/living_room/living_room_yamaha.yaml` / `packages/basement_yamaha.yaml`. Dashboard and remote templates (`custom_templates/harmony.jinja`, `lovelace/templates/remote*`) depend on harmony_helper entities.
+- Owner-maintained: `door_buddy`, `harmony_helper`, `multizone_controller` (upstream repos listed in `CLAUDE.local.md`). Their YAML config is in `packages/doors.yaml`, `packages/living_room/living_room_harmony.yaml`, and (multizone_controller) `packages/living_room/living_room_yamaha.yaml` / `packages/basement_yamaha.yaml`. Dashboard and remote templates (`custom_templates/harmony.jinja`, `lovelace_v2/cards/remote/`) depend on harmony_helper entities.
 - Third-party (HACS): `lovelace_gen`, `custom_icons`, `ge_home`, `pirateweather`, `spook`, `toyota_na`. Spook raises repairs for references to missing entities and services, so renaming or removing an entity usually means updating every reference to it.
 
 ## ESPHome

@@ -1,7 +1,7 @@
 # lovelace_gen
-# A remote control button (the look of lovelace/templates/remote/harmony/
-# control.yaml: an outlined icon, no tile) that toggles an entity. The
-# outline is the control blue while off and 'color' while on.
+# A remote control button (the look of control.yaml: an outlined icon, no
+# tile) that toggles an entity. The outline is the control blue while off and
+# 'color' while on.
 # Variables:
 #   entity, color (default: the power buttons' red), aspect_ratio
 {%- set on = namespace(blur='2px', size='1px') %}
