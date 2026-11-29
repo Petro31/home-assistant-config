@@ -95,7 +95,7 @@ script:
 template:
 - switch:
   - unique_id: garage_temporary_laser
-    name: Garage Temporary Laser
+    name: Temporary Laser
     default_entity_id: switch.garage_temporary_laser
     state: "{{ is_state('switch.garage_ceiling_outlet', 'on') }}"
     turn_on:
