@@ -1,8 +1,8 @@
 # lovelace_gen
 # The Drinks subview: a copy of the legacy Drinks view
 # (lovelace/views/drinks.yaml) without its header row (the legacy back
-# button); the subview's back arrow returns to Home. The drink picture header, the drink
-# pickers and its ingredients and measurement key.
+# button); the subview's back arrow returns to Home. The drink picture with
+# its name, the drink pickers and its ingredients and measurement key.
 # Variables:
 #   name, icon, path, back_path (no badges)
 title: {{ name | tojson }}
@@ -14,7 +14,24 @@ cards:
 
 - type: vertical-stack
   cards:
-  - !include "../../lovelace/templates/headers/drink.yaml"
+  # The drink's picture (image.drink_picture, from packages/drink_tracker.yaml)
+  # with its name over the lower-left corner.
+  - type: picture-elements
+    image_entity: image.drink_picture
+    aspect_ratio: 16x9
+    elements:
+    - type: state-label
+      entity: select.drink
+      style:
+        left: 0
+        top: auto
+        bottom: 0
+        transform: none
+        padding: 9px 10px
+        color: white
+        font-size: 20px
+        font-weight: bold
+        text-shadow: 0.25px 0.25px 1px black, -0.25px -0.25px 1px black, -0.25px 0.25px 1px black, 0.25px -0.25px 1px black
   - type: entities
     entities:
       - select.drink

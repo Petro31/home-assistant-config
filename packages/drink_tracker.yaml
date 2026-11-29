@@ -10,6 +10,7 @@
 # Entities created by this package:
 #   sensor.drinks_config (through MQTT discovery)
 #   select.drink (through MQTT discovery)
+#   image.drink_picture (the chosen drink's picture, for the Drinks view)
 
 automation:
 - alias: MQTT Discovery
@@ -176,3 +177,13 @@ automation:
               'retain': True,
           }
         }}
+
+# The chosen drink's picture as an image entity, so built-in cards can show it
+# (select.drink only has it as its 'image' attribute, a /local path; HA fetches
+# it from itself).
+template:
+- image:
+  - unique_id: 9c1f25e9-ce58-4de4-8b0c-d2e3cfe906dc
+    name: Drink Picture
+    default_entity_id: image.drink_picture
+    url: "{{ 'http://127.0.0.1:8123' ~ state_attr('select.drink', 'image') if state_attr('select.drink', 'image') else '' }}"
