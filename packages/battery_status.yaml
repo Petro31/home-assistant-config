@@ -88,7 +88,7 @@ template:
         {%- set ns = namespace(low=[]) %}
         {%- for e in entities if has_value(e) %}
           {%- set s = states(e) %}
-          {%- if s == 'on' or (s | is_number and s | float <= 20) %}
+          {%- if (e.startswith('binary_sensor.') and s | bool(false)) or (s | is_number and s | float <= 20) %}
             {%- set ns.low = ns.low + [e] %}
           {%- endif %}
         {%- endfor %}

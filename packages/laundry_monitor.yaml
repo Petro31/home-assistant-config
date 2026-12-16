@@ -210,7 +210,7 @@ script:
         start: "{{ phase_timestamp }}"
         action: 'idle'
       current_cycles: >
-        {{ state_attr(entity or 'dump', 'cycles') or [] }}
+        {{ state_attr(entity, 'cycles') or [] }}
       current_cycle: >
         {{ (current_cycles or []) | last | default(none) }}
       current_phase: >
