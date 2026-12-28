@@ -8,9 +8,6 @@
 # Roomba and the UPS are left out.
 #
 # External entities used:
-#   Matter (matter)
-#     Mud Room: Smart Lock Ultra (5633d9346d98cb107f431374c03ec411)
-#       sensor.smart_lock_ultra_battery_2
 #   MQTT (mqtt)
 #     Garage: Passenger Door (1a1c7fe039811a22d14f48d611d4bccf)
 #       sensor.passenger_door_battery
@@ -68,6 +65,8 @@
 #       sensor.left_sink_battery_level
 #     Mud Room: Entrance (675d12fe786e505ebd8d1d22ad0fb6b3)
 #       sensor.garage_door_entrance_sensor_battery_level
+#     Mud Room: Lock (ad0c5074f429a38054ddb86cd05b8db0)
+#       sensor.mud_room_lock_battery_level
 #     Powder Room: Sink (ca4aad333e2887867d16174b275097e0)
 #       sensor.powder_room_sink_battery_level
 #
@@ -83,7 +82,7 @@ template:
     icon: mdi:battery-10
     unit_of_measurement: low
     variables:
-      entities: &batteries [sensor.bonus_room_cgdk2_battery, sensor.upstairs_server_room_lywsdcgq_battery, sensor.deck_motion_sensor_battery, sensor.plant_sensor_2_battery, sensor.garage_door_entrance_sensor_battery_level, sensor.passenger_door_battery, sensor.garage_refrigerator_lywsdcgq_battery, sensor.guest_bathroom_left_sink_battery_level, sensor.guest_bathroom_right_sink_battery_level, sensor.jims_button_battery, sensor.kitchen_lywsdcgq_battery, sensor.kitchen_sink_battery_level, sensor.right_sink_battery_level, sensor.lindsays_button_battery, sensor.main_entrance_door_sensor_battery_level, sensor.master_bathroom_lywsdcgq_battery, sensor.master_bedroom_lywsdcgq_battery, sensor.mikes_button_battery, sensor.mikes_cube_battery, sensor.left_sink_battery_level, sensor.smart_lock_ultra_battery_2, sensor.name_tag_battery, sensor.awtrix_bb2ff0_battery, sensor.powder_room_sink_battery_level, sensor.server_room_door_battery, binary_sensor.sliding_door_battery, sensor.water_heater_battery_level, sensor.workshop_button_battery]
+      entities: &batteries [sensor.bonus_room_cgdk2_battery, sensor.upstairs_server_room_lywsdcgq_battery, sensor.deck_motion_sensor_battery, sensor.plant_sensor_2_battery, sensor.garage_door_entrance_sensor_battery_level, sensor.passenger_door_battery, sensor.garage_refrigerator_lywsdcgq_battery, sensor.guest_bathroom_left_sink_battery_level, sensor.guest_bathroom_right_sink_battery_level, sensor.jims_button_battery, sensor.kitchen_lywsdcgq_battery, sensor.kitchen_sink_battery_level, sensor.right_sink_battery_level, sensor.lindsays_button_battery, sensor.main_entrance_door_sensor_battery_level, sensor.master_bathroom_lywsdcgq_battery, sensor.master_bedroom_lywsdcgq_battery, sensor.mikes_button_battery, sensor.mikes_cube_battery, sensor.left_sink_battery_level, sensor.mud_room_lock_battery_level, sensor.name_tag_battery, sensor.awtrix_bb2ff0_battery, sensor.powder_room_sink_battery_level, sensor.server_room_door_battery, binary_sensor.sliding_door_battery, sensor.water_heater_battery_level, sensor.workshop_button_battery]
       low: >
         {%- set ns = namespace(low=[]) %}
         {%- for e in entities if has_value(e) %}

@@ -39,11 +39,10 @@
 #       switch.garage_entry
 #     Mud Room: Entrance (675d12fe786e505ebd8d1d22ad0fb6b3)
 #       binary_sensor.garage_entry_door
+#     Mud Room: Lock (ad0c5074f429a38054ddb86cd05b8db0)
+#       lock.mud_room_lock
 #     Server Room: Bulb (c6685c56d34e84fce09991e476a53358)
 #       switch.server_room_switch
-#   Matter (matter)
-#     Mud Room: Smart Lock Ultra (5633d9346d98cb107f431374c03ec411)
-#       lock.smart_lock_ultra
 #   packages/garage_doors.yaml
 #     binary_sensor.front_garage_door
 #     binary_sensor.rear_garage_door
@@ -187,7 +186,7 @@ template:
     variables:
       doors: *doors
       entities: >
-        {{ doors + ['lock.smart_lock_ultra'] }}
+        {{ doors + ['lock.mud_room_lock'] }}
     state: >
       {{ entities | select('is_state', ['on', 'unlocked', 'unlocking', 'open', 'opening']) | list | count > 0 }}
     attributes:

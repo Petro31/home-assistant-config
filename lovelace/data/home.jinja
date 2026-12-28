@@ -248,7 +248,7 @@
       'target': 'light.area_mud_room',
       'entities': ['switch.garage_entry'],
     },
-    'locks': {'target': 'lock.smart_lock_ultra'},
+    'locks': {'target': 'lock.mud_room_lock'},
     'doors': {'target': 'binary_sensor.garage_entry_door'},
   },{
     'name': 'Great Room',
@@ -523,8 +523,8 @@
 ] %}
 {#- The house's lock icon counts the open doors and the unlocked lock. #}
 {%- set house = dict(house, locks={
-  'target': 'lock.smart_lock_ultra',
-  'entities': doors | map(attribute='entity') | list + ['lock.smart_lock_ultra'],
+  'target': 'lock.mud_room_lock',
+  'entities': doors | map(attribute='entity') | list + ['lock.mud_room_lock'],
   'state': ['on', 'unlocked', 'unlocking', 'open', 'opening'],
   'badge_entity': 'binary_sensor.home_security',
 }) %}
@@ -721,9 +721,9 @@
     'view': 'doors',
     'entities': doors,
     'doors': {'entities': doors | map(attribute='entity') | list},
-    'locks': {'target': 'lock.smart_lock_ultra'},
+    'locks': {'target': 'lock.mud_room_lock'},
     'controls': [
-      {'entity': 'lock.smart_lock_ultra', 'name': 'Mudroom Door'},
+      {'entity': 'lock.mud_room_lock', 'name': 'Mudroom Door'},
       {'entity': 'cover.front_garage_door', 'name': 'Front Garage'},
       {'entity': 'cover.rear_garage_door', 'name': 'Rear Garage'},
       {'entity': 'switch.garage_temporary_laser', 'name': 'Laser'},
@@ -731,7 +731,7 @@
     'status': "{%- set doors = " ~ (doors | tojson) ~ " %}"
       ~ "{%- set open = doors | selectattr('entity', 'is_state', 'on') | map(attribute='name') | list %}"
       ~ "{{ open | join(', ') ~ ' open' if open else 'All closed' }}"
-      ~ "{{ ' · Unlocked' if is_state('lock.smart_lock_ultra', ['unlocked', 'open']) else ' · Locked' }}",
+      ~ "{{ ' · Unlocked' if is_state('lock.mud_room_lock', 'unlocked') else ' · Locked' }}",
   },{
     'name': 'Remote',
     'icon': 'mdi:remote-tv',
@@ -813,7 +813,7 @@
 {%- set household = {
   'hours': 24,
   'activity': doors | map(attribute='entity') | list + [
-    'lock.smart_lock_ultra',
+    'lock.mud_room_lock',
     'person.petro',
     'person.lambo',
     'input_boolean.company',
