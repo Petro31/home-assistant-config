@@ -15,7 +15,8 @@
 #     the target is in one of the rule's states: how many of the group's
 #     'entities' are. Then the area's 'extras' (entity ids), if any: no
 #     badge, the card's default tap (toggle). An extra may be a mapping
-#     ({entity_id, icon, link, count, color}): its own icon, 'link' (a path)
+#     ({entity_id, icon, link, count, color}): its own icon (shown even when
+#     the entity has a picture, such as an app's logo), 'link' (a path)
 #     opens that path on tap, 'count' (an attribute holding a list) gives it
 #     a count badge of that list's length while the entity is on, and
 #     'color' fixes its icon color, on or off (an HA color name such as
@@ -85,7 +86,7 @@
   {%- else %}
     {%- set extra = {'entity_id': e.entity_id} %}
     {%- if e.icon is defined %}
-      {%- set extra = dict(extra, icon=e.icon) %}
+      {%- set extra = dict(extra, icon=e.icon, features=['use_entity_icon']) %}
     {%- endif %}
     {%- if e.color is defined %}
       {%- set extra = dict(extra, on_color=e.color, off_color=e.color) %}

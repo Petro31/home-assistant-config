@@ -138,7 +138,7 @@
   {%- endfor %}
   {%- set extras = namespace(list=[]) %}
   {%- for e in area.extras | default([]) %}
-    {%- set extras.list = extras.list + [dict(e, link=page(e.link)) if e is mapping and e.link is defined else e] %}
+    {%- set extras.list = extras.list + [dict(e, link=page(e.link)) if e is mapping and e.link is defined and not e.link.startswith('/') else e] %}
   {%- endfor %}
   {{- {'area': dict(area, links=links.map, extras=extras.list), 'navigation_path': navigation_path, 'card_options': dict({
     'grid_options': {'columns': 6, 'rows': 'auto'},
@@ -149,7 +149,7 @@
 {#-
   The house card's icons fill a 4-row grid down each column, right to left;
   its fifth icon (the Echos) is pinned to the bottom of the second column
-  instead of its top.
+  instead of its top, and its sixth (Frigate) just above it.
 #}
 {#- Variables for cards/person.yaml: each person's subview and map paths. #}
 {%- set cards = namespace(people=[]) %}
@@ -166,7 +166,7 @@
       summary(house, dashboard ~ '/areas', {
         'uix': {'style': {
           'room-background-image $ hui-image $': 'img { object-position: center 75% !important; }',
-          'entity-collection $': 'room-state-icon:nth-of-type(5) { grid-area: 4 / 2; }',
+          'entity-collection $': 'room-state-icon:nth-of-type(5) { grid-area: 4 / 2; } room-state-icon:nth-of-type(6) { grid-area: 3 / 2; }',
         }},
       }) | fromjson,
       summary(home_remote, page(home_remote.page)) | fromjson,

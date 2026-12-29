@@ -452,8 +452,11 @@
   button (by name). The card opens Areas. 'image' is the card's background
   (the Areas button's picture). Its locks group (the lock plus every door) is
   added after the doors list below. After the four counted icons, 'extras':
-  the Echos (Amazon logo), opening the Echos view; main.yaml pins it to the
-  bottom of a second column.
+  the Echos (Amazon logo), opening the Echos view, then Frigate (a camera,
+  shown by the Frigate Proxy app's update entity, its only one enabled by
+  default), opening the app's page
+  (a link starting with / is a path, not a Home button's name); main.yaml
+  pins them to the bottom of a second column, Frigate above the Echos.
 -#}
 {%- set house_ns = namespace(lights=[], leaks=[]) %}
 {%- for area in areas %}
@@ -482,6 +485,7 @@
   'leaks': {'target': 'binary_sensor.leak', 'entities': house_ns.leaks},
   'extras': [
     {'entity_id': 'sensor.alexa_last_tts', 'icon': 'fab:amazon', 'link': 'Echos', 'color': 'amber'},
+    {'entity_id': 'update.frigate_proxy_update', 'icon': 'mdi:cctv', 'link': '/ccab4aaf_frigate-proxy', 'color': 'amber'},
   ],
   'temperature': home_sensors[0],
   'humidity': home_sensors[1],
