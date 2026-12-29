@@ -145,3 +145,9 @@ home-assistant.log.old
 custom_icons/iconify-icon-sets-master.zip
 
 CLAUDE.local.md
+ssh/known_hosts
+.gitignore
+ssh/ha_update
+.gitignore
+ssh/ha_update.pub
+ip_bans.yaml
