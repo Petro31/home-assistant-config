@@ -136,12 +136,13 @@ cards:
         grid-template-columns: repeat(5, {{ tile }})
         grid-column-gap: {{ gap5 }}
         grid-row-gap: 8px
+        align-items: center
         grid-template-areas: |
           "back home menu lowerleft lowerright"
-          "zone . up . ."
-          "volup left ok right ."
-          "voldown . down . ."
-          "mute . . . ."
+          "zone dpad dpad dpad dpad"
+          "volup dpad dpad dpad dpad"
+          "voldown dpad dpad dpad dpad"
+          "mute dpad dpad dpad dpad"
           ". rewind play pause fastforward"
       cards:
       - !include
@@ -205,41 +206,53 @@ cards:
           size: 100%
           area: voldown
       - !include ['../cards/remote/remote_control_toggle.yaml', {"entity": "switch.active_media_player_mute", "size": "100%", "area": "mute"}]
-      - !include
-        - '../cards/remote/control.yaml'
-        - entity: button.remote_living_room_directionup
-          service: button.press
-          use_entity: true
-          size: 100%
-          area: up
-      - !include
-        - '../cards/remote/control.yaml'
-        - entity: button.remote_living_room_directionleft
-          service: button.press
-          use_entity: true
-          size: 100%
-          area: left
-      - !include
-        - '../cards/remote/control.yaml'
-        - entity: button.remote_living_room_ok
-          service: button.press
-          use_entity: true
-          size: 100%
-          area: ok
-      - !include
-        - '../cards/remote/control.yaml'
-        - entity: button.remote_living_room_directionright
-          service: button.press
-          use_entity: true
-          size: 100%
-          area: right
-      - !include
-        - '../cards/remote/control.yaml'
-        - entity: button.remote_living_room_directiondown
-          service: button.press
-          use_entity: true
-          size: 100%
-          area: down
+      # The d-pad: a 3x3 grid filling the 4x4 block right of the volume
+      # column and above the transport row; its square cells set the height
+      # of those four rows, and the arrows are 75% of a cell.
+      - type: custom:layout-card
+        layout_type: custom:grid-layout
+        view_layout:
+          grid-area: dpad
+        layout:
+          margin: 0
+          padding: 0
+          grid-template-columns: repeat(3, 1fr)
+          grid-gap: 0
+          grid-template-areas: |
+            ". up ."
+            "left ok right"
+            ". down ."
+        cards:
+        - !include
+          - '../cards/remote/control.yaml'
+          - entity: button.remote_living_room_directionup
+            service: button.press
+            use_entity: true
+            area: up
+        - !include
+          - '../cards/remote/control.yaml'
+          - entity: button.remote_living_room_directionleft
+            service: button.press
+            use_entity: true
+            area: left
+        - !include
+          - '../cards/remote/control.yaml'
+          - entity: button.remote_living_room_ok
+            service: button.press
+            use_entity: true
+            area: ok
+        - !include
+          - '../cards/remote/control.yaml'
+          - entity: button.remote_living_room_directionright
+            service: button.press
+            use_entity: true
+            area: right
+        - !include
+          - '../cards/remote/control.yaml'
+          - entity: button.remote_living_room_directiondown
+            service: button.press
+            use_entity: true
+            area: down
       - !include
         - '../cards/remote/control.yaml'
         - entity: button.remote_living_room_rewind
