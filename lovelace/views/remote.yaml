@@ -45,7 +45,6 @@ cards:
   cards:
   - type: horizontal-stack
     cards:
-    - !include '../cards/remote/edge.yaml'
     - !include
       - '../cards/remote/toggle.yaml'
       - entity: switch.poweroff
@@ -89,13 +88,11 @@ cards:
         - padding: 0px
         - --ha-card-background: var(--primary-background-color)
         - --ha-card-border-width: 0px
-    - !include '../cards/remote/edge.yaml'
   {%- for i in range(activity_cols * activity_rows) %}
   {%- set activity = activities[i] %}
     {%- if i % activity_cols == 0 %}
   - type: horizontal-stack
     cards:
-    - !include '../cards/remote/spacer_edge.yaml'
     {%- endif %}
     {% if activity %}
     - !include
@@ -116,9 +113,6 @@ cards:
     {%- else %}
     - !include '../cards/remote/spacer.yaml'
     {%- endif %}
-    {%- if i % activity_cols == activity_cols - 1 %}
-    - !include '../cards/remote/spacer_edge.yaml'
-    {%- endif %}
   {%- endfor %}
   - type: conditional
     conditions:
@@ -129,7 +123,6 @@ cards:
       cards:
       - type: horizontal-stack
         cards:
-        - !include '../cards/remote/edge.yaml'
         - !include
           - '../cards/remote/control.yaml'
           - entity: button.remote_living_room_back
@@ -155,14 +148,12 @@ cards:
           - entity: button.remote_living_room_lowerright
             service: button.press
             use_entity: true
-        - !include '../cards/remote/edge.yaml'
       - type: custom:mod-card
         style: |
           :host { margin: 0px; padding: 0px; --ha-card-background: none; box-shadow: none; }
         card:
           type: horizontal-stack
           cards:
-          - !include '../cards/remote/edge.yaml'
           - type: custom:layout-card
             layout_type: custom:grid-layout
             layout:
@@ -234,10 +225,8 @@ cards:
                     service: button.press
                     use_entity: true
                 - !include '../cards/remote/spacer.yaml'
-          - !include '../cards/remote/edge.yaml'
       - type: horizontal-stack
         cards:
-        - !include '../cards/remote/edge.yaml'
         - !include '../cards/remote/spacer.yaml'
         - !include
           - '../cards/remote/control.yaml'
@@ -259,7 +248,6 @@ cards:
           - entity: button.remote_living_room_fastforward
             service: button.press
             use_entity: true
-        - !include '../cards/remote/edge.yaml'
   - type: conditional
     conditions:
     - entity: switch.tv
@@ -269,7 +257,6 @@ cards:
       cards:
       - type: horizontal-stack
         cards:
-        - !include '../cards/remote/edge.yaml'
         - !include
           - '../cards/remote/control.yaml'
           - entity: button.remote_living_room_channelprev
@@ -291,10 +278,8 @@ cards:
           - entity: button.remote_living_room_9
             service: button.press
             use_entity: true
-        - !include '../cards/remote/edge.yaml'
       - type: horizontal-stack
         cards:
-        - !include '../cards/remote/edge.yaml'
         - !include
           - '../cards/remote/control.yaml'
           - entity: button.remote_living_room_channelup
@@ -316,10 +301,8 @@ cards:
           - entity: button.remote_living_room_6
             service: button.press
             use_entity: true
-        - !include '../cards/remote/edge.yaml'
       - type: horizontal-stack
         cards:
-        - !include '../cards/remote/edge.yaml'
         - !include
           - '../cards/remote/control.yaml'
           - entity: button.remote_living_room_channeldown
@@ -339,10 +322,8 @@ cards:
           - entity: button.remote_living_room_3
             service: button.press
             use_entity: true
-        - !include '../cards/remote/edge.yaml'
       - type: horizontal-stack
         cards:
-        - !include '../cards/remote/edge.yaml'
         - !include '../cards/remote/spacer.yaml'
         - !include
           - '../cards/remote/control.yaml'
@@ -356,7 +337,6 @@ cards:
             service: button.press
             use_entity: true
         - !include '../cards/remote/spacer.yaml'
-        - !include '../cards/remote/edge.yaml'
   - type: conditional
     conditions:
     - entity: switch.echo_through_receiver
@@ -364,7 +344,6 @@ cards:
     card:
       type: horizontal-stack
       cards:
-      - !include '../cards/remote/edge.yaml'
       - !include
         - '../cards/remote/control.yaml'
         - entity: sensor.active_media_player
@@ -386,4 +365,3 @@ cards:
           use_entity: true
           repeat: 250
       - !include ['../cards/remote/remote_control_toggle.yaml', {"entity": "switch.active_media_player_mute"}]
-      - !include '../cards/remote/edge.yaml'

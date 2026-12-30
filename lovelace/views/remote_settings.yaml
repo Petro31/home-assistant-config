@@ -61,7 +61,6 @@ cards:
     {%- if i % sources_cols == 0 %}
   - type: horizontal-stack
     cards:
-    - !include '../cards/remote/spacer_edge.yaml'
     {%- endif %}
     {% if source %}
     - !include
@@ -78,9 +77,6 @@ cards:
     {% else %}
     - !include '../cards/remote/spacer.yaml'
     {% endif %}
-    {%- if i % sources_cols == sources_cols - 1 %}
-    - !include '../cards/remote/spacer_edge.yaml'
-    {%- endif %}
   {%- endfor %}
 
 # SURROUND MODE
@@ -96,7 +92,6 @@ cards:
     {%- if i % surround_cols == 0 %}
   - type: horizontal-stack
     cards:
-    - !include '../cards/remote/spacer_edge.yaml'
     {%- endif %}
     {% if surround_mode %}
     - !include
@@ -113,7 +108,4 @@ cards:
     {% else %}
     - !include '../cards/remote/spacer.yaml'
     {% endif %}
-    {%- if i % surround_cols == surround_cols - 1 %}
-    - !include '../cards/remote/spacer_edge.yaml'
-    {%- endif %}
   {%- endfor %}
