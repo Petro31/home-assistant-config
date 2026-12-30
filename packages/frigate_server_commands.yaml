@@ -1,0 +1,76 @@
+shell_command:
+  server_upgrade: >-
+    ssh -i /config/ssh/ha_update -o StrictHostKeyChecking=accept-new
+    -o UserKnownHostsFile=/config/ssh/known_hosts haupdate@192.168.1.137 upgrade
+  server_reboot: >-
+    ssh -i /config/ssh/ha_update -o StrictHostKeyChecking=accept-new
+    -o UserKnownHostsFile=/config/ssh/known_hosts haupdate@192.168.1.137 reboot
+  frigate_update: >-
+    ssh -i /config/ssh/ha_update -o StrictHostKeyChecking=accept-new
+    -o UserKnownHostsFile=/config/ssh/known_hosts haupdate@192.168.1.137 frigate-update
+
+command_line:
+  - sensor:
+      name: Frigate server pending updates
+      unique_id: e1d26abf-a1a5-4f12-a1c2-6f24de2c6518
+      command: >-
+        ssh -i /config/ssh/ha_update -o StrictHostKeyChecking=accept-new
+        -o UserKnownHostsFile=/config/ssh/known_hosts haupdate@192.168.1.137 check
+      scan_interval: 21600
+      command_timeout: 120
+      unit_of_measurement: packages
+  - binary_sensor:
+      name: Frigate server reboot required
+      unique_id: bbb60d31-549b-4fc4-abfa-4d9e2c7ad89f
+      command: >-
+        ssh -i /config/ssh/ha_update -o StrictHostKeyChecking=accept-new
+        -o UserKnownHostsFile=/config/ssh/known_hosts haupdate@192.168.1.137 reboot-required
+      payload_on: "yes"
+      payload_off: "no"
+      scan_interval: 3600
+  - sensor:
+      name: Frigate installed version
+      unique_id: c0c4fc66-d850-4a91-9a06-46e4bcb4653a
+      command: >-
+        ssh -i /config/ssh/ha_update -o StrictHostKeyChecking=accept-new
+        -o UserKnownHostsFile=/config/ssh/known_hosts haupdate@192.168.1.137 frigate-version
+      scan_interval: 3600
+  - sensor:
+      name: Frigate latest version
+      unique_id: 99c8cfea-b7d1-4eb6-85f1-37d0d8867557
+      command: >-
+        ssh -i /config/ssh/ha_update -o StrictHostKeyChecking=accept-new
+        -o UserKnownHostsFile=/config/ssh/known_hosts haupdate@192.168.1.137 frigate-latest
+      scan_interval: 21600
+      command_timeout: 40
+  - binary_sensor:
+      name: Frigate update available
+      unique_id: ba3f3ea7-a66c-4e93-ae0f-b66b931937e7
+      command: >-
+        ssh -i /config/ssh/ha_update -o StrictHostKeyChecking=accept-new
+        -o UserKnownHostsFile=/config/ssh/known_hosts haupdate@192.168.1.137 frigate-check
+      payload_on: "yes"
+      payload_off: "no"
+      scan_interval: 21600
+      command_timeout: 60
+  - binary_sensor:
+      name: Frigate server update running
+      unique_id: 75fe59af-1256-4236-838f-a6cbc2ed1fd4
+      command: >-
+        ssh -i /config/ssh/ha_update -o StrictHostKeyChecking=accept-new
+        -o UserKnownHostsFile=/config/ssh/known_hosts haupdate@192.168.1.137 busy
+      payload_on: "yes"
+      payload_off: "no"
+      scan_interval: 30
+
+template:
+  - update:
+      - name: Frigate
+        unique_id: 11062b2f-c1e3-4c15-a2a5-a6505f3eb8d0
+        installed_version: "{{ states('sensor.frigate_installed_version') }}"
+        latest_version: "{{ states('sensor.frigate_latest_version') }}"
+        in_progress: "{{ is_state('binary_sensor.frigate_server_update_running', 'on') }}"
+        release_url: "https://github.com/blakeblackshear/frigate/releases/tag/v{{ states('sensor.frigate_latest_version') }}"
+        availability: "{{ has_value('sensor.frigate_installed_version') and has_value('sensor.frigate_latest_version') }}"
+        install:
+          - action: shell_command.frigate_update
