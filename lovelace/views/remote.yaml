@@ -6,7 +6,9 @@
 # Mimic Screen, Zone 1, Zone 2, Settings. The cog opens the Remote Settings
 # subview. Mute toggles switch.active_media_player_mute
 # (cards/remote/remote_control_toggle.yaml): styled like the volume buttons,
-# outlined red while the active zone is muted.
+# outlined red while the active zone is muted. The controls, number pad and
+# Echo volume row are layout-card grids of tile-wide columns, so their outer
+# icons line up with the tiles' edges.
 # Variables:
 #   name, icon, path, back_path, settings_path (no badges)
 
@@ -34,6 +36,13 @@
   {'entity': 'button.remote_living_room_lowerleft' },
   {'entity': 'button.remote_living_room_lowerright' },
 ] %}
+
+{#- The rows below the tiles are layout-card grids whose columns are one tile
+    wide (six tiles and five 8px stack gaps fill the row), with the gaps
+    stretched so the first and last columns sit on the tiles' outer edges. #}
+{%- set tile = 'calc((100% - 40px) / 6)' %}
+{%- set gap5 = 'calc((100% + 200px) / 24)' %}
+{%- set gap4 = 'calc((100% + 80px) / 9)' %}
 
 title: {{ name | tojson }}
 path: {{ path }}
@@ -119,249 +128,306 @@ cards:
     - entity: binary_sensor.remote_living_room_control
       state: 'on'
     card:
-      type: vertical-stack
+      type: custom:layout-card
+      layout_type: custom:grid-layout
+      layout:
+        margin: 0
+        padding: 0
+        grid-template-columns: repeat(5, {{ tile }})
+        grid-column-gap: {{ gap5 }}
+        grid-row-gap: 8px
+        grid-template-areas: |
+          "back home menu lowerleft lowerright"
+          "zone . up . ."
+          "volup left ok right ."
+          "voldown . down . ."
+          "mute . . . ."
+          ". rewind play pause fastforward"
       cards:
-      - type: horizontal-stack
-        cards:
-        - !include
-          - '../cards/remote/control.yaml'
-          - entity: button.remote_living_room_back
-            service: button.press
-            use_entity: true
-        - !include
-          - '../cards/remote/control.yaml'
-          - entity: button.remote_living_room_home
-            service: button.press
-            use_entity: true
-        - !include
-          - '../cards/remote/control.yaml'
-          - entity: button.remote_living_room_menu
-            service: button.press
-            use_entity: true
-        - !include
-          - '../cards/remote/control.yaml'
-          - entity: button.remote_living_room_lowerleft
-            service: button.press
-            use_entity: true
-        - !include
-          - '../cards/remote/control.yaml'
-          - entity: button.remote_living_room_lowerright
-            service: button.press
-            use_entity: true
-      - type: custom:mod-card
-        style: |
-          :host { margin: 0px; padding: 0px; --ha-card-background: none; box-shadow: none; }
-        card:
-          type: horizontal-stack
-          cards:
-          - type: custom:layout-card
-            layout_type: custom:grid-layout
-            layout:
-              grid-template-columns: 20% 80%
-              grid-template-rows: auto
-              grid-template-areas: |
-                "volume directionpad"
-            cards:
-            - type: vertical-stack
-              view_layout:
-                grid-area: volume
-              cards:
-              - !include
-                - '../cards/remote/control.yaml'
-                - entity: sensor.active_media_player
-                  service: multizone_controller.next_zone
-                  use_entity: true
-              - !include
-                - '../cards/remote/control.yaml'
-                - entity: sensor.active_media_player
-                  service: multizone_controller.volume_up
-                  icon: mdi:volume-plus
-                  use_entity: true
-                  repeat: 250
-              - !include
-                - '../cards/remote/control.yaml'
-                - entity: sensor.active_media_player
-                  service: multizone_controller.volume_down
-                  icon: mdi:volume-minus
-                  use_entity: true
-                  repeat: 250
-              - !include ['../cards/remote/remote_control_toggle.yaml', {"entity": "switch.active_media_player_mute"}]
-            - type: vertical-stack
-              view_layout:
-                grid-area: directionpad
-              cards:
-              - type: horizontal-stack
-                cards:
-                - !include '../cards/remote/spacer.yaml'
-                - !include
-                  - '../cards/remote/control.yaml'
-                  - entity: button.remote_living_room_directionup
-                    service: button.press
-                    use_entity: true
-                - !include '../cards/remote/spacer.yaml'
-              - type: horizontal-stack
-                cards:
-                - !include
-                  - '../cards/remote/control.yaml'
-                  - entity: button.remote_living_room_directionleft
-                    service: button.press
-                    use_entity: true
-                - !include
-                  - '../cards/remote/control.yaml'
-                  - entity: button.remote_living_room_ok
-                    service: button.press
-                    use_entity: true
-                - !include
-                  - '../cards/remote/control.yaml'
-                  - entity: button.remote_living_room_directionright
-                    service: button.press
-                    use_entity: true
-              - type: horizontal-stack
-                cards:
-                - !include '../cards/remote/spacer.yaml'
-                - !include
-                  - '../cards/remote/control.yaml'
-                  - entity: button.remote_living_room_directiondown
-                    service: button.press
-                    use_entity: true
-                - !include '../cards/remote/spacer.yaml'
-      - type: horizontal-stack
-        cards:
-        - !include '../cards/remote/spacer.yaml'
-        - !include
-          - '../cards/remote/control.yaml'
-          - entity: button.remote_living_room_rewind
-            service: button.press
-            use_entity: true
-        - !include
-          - '../cards/remote/control.yaml'
-          - entity: button.remote_living_room_play
-            service: button.press
-            use_entity: true
-        - !include
-          - '../cards/remote/control.yaml'
-          - entity: button.remote_living_room_pause
-            service: button.press
-            use_entity: true
-        - !include
-          - '../cards/remote/control.yaml'
-          - entity: button.remote_living_room_fastforward
-            service: button.press
-            use_entity: true
+      - !include
+        - '../cards/remote/control.yaml'
+        - entity: button.remote_living_room_back
+          service: button.press
+          use_entity: true
+          size: 100%
+          area: back
+      - !include
+        - '../cards/remote/control.yaml'
+        - entity: button.remote_living_room_home
+          service: button.press
+          use_entity: true
+          size: 100%
+          area: home
+      - !include
+        - '../cards/remote/control.yaml'
+        - entity: button.remote_living_room_menu
+          service: button.press
+          use_entity: true
+          size: 100%
+          area: menu
+      - !include
+        - '../cards/remote/control.yaml'
+        - entity: button.remote_living_room_lowerleft
+          service: button.press
+          use_entity: true
+          size: 100%
+          area: lowerleft
+      - !include
+        - '../cards/remote/control.yaml'
+        - entity: button.remote_living_room_lowerright
+          service: button.press
+          use_entity: true
+          size: 100%
+          area: lowerright
+      - !include
+        - '../cards/remote/control.yaml'
+        - entity: sensor.active_media_player
+          service: multizone_controller.next_zone
+          use_entity: true
+          size: 100%
+          area: zone
+      - !include
+        - '../cards/remote/control.yaml'
+        - entity: sensor.active_media_player
+          icon: mdi:volume-plus
+          service: multizone_controller.volume_up
+          use_entity: true
+          repeat: 250
+          size: 100%
+          area: volup
+      - !include
+        - '../cards/remote/control.yaml'
+        - entity: sensor.active_media_player
+          icon: mdi:volume-minus
+          service: multizone_controller.volume_down
+          use_entity: true
+          repeat: 250
+          size: 100%
+          area: voldown
+      - !include ['../cards/remote/remote_control_toggle.yaml', {"entity": "switch.active_media_player_mute", "size": "100%", "area": "mute"}]
+      - !include
+        - '../cards/remote/control.yaml'
+        - entity: button.remote_living_room_directionup
+          service: button.press
+          use_entity: true
+          size: 100%
+          area: up
+      - !include
+        - '../cards/remote/control.yaml'
+        - entity: button.remote_living_room_directionleft
+          service: button.press
+          use_entity: true
+          size: 100%
+          area: left
+      - !include
+        - '../cards/remote/control.yaml'
+        - entity: button.remote_living_room_ok
+          service: button.press
+          use_entity: true
+          size: 100%
+          area: ok
+      - !include
+        - '../cards/remote/control.yaml'
+        - entity: button.remote_living_room_directionright
+          service: button.press
+          use_entity: true
+          size: 100%
+          area: right
+      - !include
+        - '../cards/remote/control.yaml'
+        - entity: button.remote_living_room_directiondown
+          service: button.press
+          use_entity: true
+          size: 100%
+          area: down
+      - !include
+        - '../cards/remote/control.yaml'
+        - entity: button.remote_living_room_rewind
+          service: button.press
+          use_entity: true
+          size: 100%
+          area: rewind
+      - !include
+        - '../cards/remote/control.yaml'
+        - entity: button.remote_living_room_play
+          service: button.press
+          use_entity: true
+          size: 100%
+          area: play
+      - !include
+        - '../cards/remote/control.yaml'
+        - entity: button.remote_living_room_pause
+          service: button.press
+          use_entity: true
+          size: 100%
+          area: pause
+      - !include
+        - '../cards/remote/control.yaml'
+        - entity: button.remote_living_room_fastforward
+          service: button.press
+          use_entity: true
+          size: 100%
+          area: fastforward
   - type: conditional
     conditions:
     - entity: switch.tv
       state: 'on'
     card:
-      type: vertical-stack
+      type: custom:layout-card
+      layout_type: custom:grid-layout
+      layout:
+        margin: 0
+        padding: 0
+        grid-template-columns: repeat(4, {{ tile }})
+        grid-column-gap: {{ gap4 }}
+        grid-row-gap: 8px
+        grid-template-areas: |
+          "chprev n7 n8 n9"
+          "chup n4 n5 n6"
+          "chdown n1 n2 n3"
+          ". n0 period ."
       cards:
-      - type: horizontal-stack
-        cards:
-        - !include
-          - '../cards/remote/control.yaml'
-          - entity: button.remote_living_room_channelprev
-            icon: mdi:chevron-left-circle
-            service: button.press
-            use_entity: true
-        - !include
-          - '../cards/remote/control.yaml'
-          - entity: button.remote_living_room_7
-            service: button.press
-            use_entity: true
-        - !include
-          - '../cards/remote/control.yaml'
-          - entity: button.remote_living_room_8
-            service: button.press
-            use_entity: true
-        - !include
-          - '../cards/remote/control.yaml'
-          - entity: button.remote_living_room_9
-            service: button.press
-            use_entity: true
-      - type: horizontal-stack
-        cards:
-        - !include
-          - '../cards/remote/control.yaml'
-          - entity: button.remote_living_room_channelup
-            icon: mdi:chevron-up-circle
-            service: button.press
-            use_entity: true
-        - !include
-          - '../cards/remote/control.yaml'
-          - entity: button.remote_living_room_4
-            service: button.press
-            use_entity: true
-        - !include
-          - '../cards/remote/control.yaml'
-          - entity: button.remote_living_room_5
-            service: button.press
-            use_entity: true
-        - !include
-          - '../cards/remote/control.yaml'
-          - entity: button.remote_living_room_6
-            service: button.press
-            use_entity: true
-      - type: horizontal-stack
-        cards:
-        - !include
-          - '../cards/remote/control.yaml'
-          - entity: button.remote_living_room_channeldown
-            icon: mdi:chevron-down-circle
-        - !include
-          - '../cards/remote/control.yaml'
-          - entity: button.remote_living_room_1
-            service: button.press
-            use_entity: true
-        - !include
-          - '../cards/remote/control.yaml'
-          - entity: button.remote_living_room_2
-            service: button.press
-            use_entity: true
-        - !include
-          - '../cards/remote/control.yaml'
-          - entity: button.remote_living_room_3
-            service: button.press
-            use_entity: true
-      - type: horizontal-stack
-        cards:
-        - !include '../cards/remote/spacer.yaml'
-        - !include
-          - '../cards/remote/control.yaml'
-          - entity: button.remote_living_room_0
-            service: button.press
-            use_entity: true
-        - !include
-          - '../cards/remote/control.yaml'
-          - entity: button.remote_living_room_period
-            icon: mdi:circle-small
-            service: button.press
-            use_entity: true
-        - !include '../cards/remote/spacer.yaml'
+      - !include
+        - '../cards/remote/control.yaml'
+        - entity: button.remote_living_room_channelprev
+          icon: mdi:chevron-left-circle
+          service: button.press
+          use_entity: true
+          size: 100%
+          area: chprev
+      - !include
+        - '../cards/remote/control.yaml'
+        - entity: button.remote_living_room_channelup
+          icon: mdi:chevron-up-circle
+          service: button.press
+          use_entity: true
+          size: 100%
+          area: chup
+      - !include
+        - '../cards/remote/control.yaml'
+        - entity: button.remote_living_room_channeldown
+          icon: mdi:chevron-down-circle
+          service: button.press
+          use_entity: true
+          size: 100%
+          area: chdown
+      - !include
+        - '../cards/remote/control.yaml'
+        - entity: button.remote_living_room_0
+          service: button.press
+          use_entity: true
+          size: 100%
+          area: n0
+      - !include
+        - '../cards/remote/control.yaml'
+        - entity: button.remote_living_room_1
+          service: button.press
+          use_entity: true
+          size: 100%
+          area: n1
+      - !include
+        - '../cards/remote/control.yaml'
+        - entity: button.remote_living_room_2
+          service: button.press
+          use_entity: true
+          size: 100%
+          area: n2
+      - !include
+        - '../cards/remote/control.yaml'
+        - entity: button.remote_living_room_3
+          service: button.press
+          use_entity: true
+          size: 100%
+          area: n3
+      - !include
+        - '../cards/remote/control.yaml'
+        - entity: button.remote_living_room_4
+          service: button.press
+          use_entity: true
+          size: 100%
+          area: n4
+      - !include
+        - '../cards/remote/control.yaml'
+        - entity: button.remote_living_room_5
+          service: button.press
+          use_entity: true
+          size: 100%
+          area: n5
+      - !include
+        - '../cards/remote/control.yaml'
+        - entity: button.remote_living_room_6
+          service: button.press
+          use_entity: true
+          size: 100%
+          area: n6
+      - !include
+        - '../cards/remote/control.yaml'
+        - entity: button.remote_living_room_7
+          service: button.press
+          use_entity: true
+          size: 100%
+          area: n7
+      - !include
+        - '../cards/remote/control.yaml'
+        - entity: button.remote_living_room_8
+          service: button.press
+          use_entity: true
+          size: 100%
+          area: n8
+      - !include
+        - '../cards/remote/control.yaml'
+        - entity: button.remote_living_room_9
+          service: button.press
+          use_entity: true
+          size: 100%
+          area: n9
+      - !include
+        - '../cards/remote/control.yaml'
+        - entity: button.remote_living_room_period
+          icon: mdi:circle-small
+          service: button.press
+          use_entity: true
+          size: 100%
+          area: period
   - type: conditional
     conditions:
     - entity: switch.echo_through_receiver
       state: 'on'
     card:
-      type: horizontal-stack
+      type: custom:layout-card
+      layout_type: custom:grid-layout
+      layout:
+        margin: 0
+        padding: 0
+        grid-template-columns: repeat(5, {{ tile }})
+        grid-column-gap: {{ gap5 }}
+        grid-row-gap: 8px
+        grid-template-areas: |
+          "zone . volup voldown mute"
       cards:
       - !include
         - '../cards/remote/control.yaml'
         - entity: sensor.active_media_player
           service: multizone_controller.next_zone
           use_entity: true
-      - !include '../cards/remote/spacer.yaml'
+          size: 100%
+          area: zone
       - !include
         - '../cards/remote/control.yaml'
         - entity: sensor.active_media_player
-          service: multizone_controller.volume_up
           icon: mdi:volume-plus
+          service: multizone_controller.volume_up
           use_entity: true
           repeat: 250
+          size: 100%
+          area: volup
       - !include
         - '../cards/remote/control.yaml'
         - entity: sensor.active_media_player
-          service: multizone_controller.volume_down
           icon: mdi:volume-minus
+          service: multizone_controller.volume_down
           use_entity: true
           repeat: 250
-      - !include ['../cards/remote/remote_control_toggle.yaml', {"entity": "switch.active_media_player_mute"}]
+          size: 100%
+          area: voldown
+      - !include ['../cards/remote/remote_control_toggle.yaml', {"entity": "switch.active_media_player_mute", "size": "100%", "area": "mute"}]

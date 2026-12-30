@@ -13,11 +13,15 @@
 type: custom:button-card
 color: var(--primary-background-color)
 aspect_ratio: {{ aspect_ratio | default('1/1') }}
+{%- if area is defined %}
+view_layout:
+  grid-area: {{ area }}
+{%- endif %}
 entity: {{ entity }}
 {%- if svg is not defined or svg == None %}
 icon: {{ icon }}
 show_icon: true
-size: 75%
+size: {{ size | default('75%') }}
 {%- else %}
 show_icon: false
 size: 100%

@@ -3,7 +3,8 @@
 # tile) that toggles an entity. The outline is the control blue while off and
 # 'color' while on.
 # Variables:
-#   entity, color (default: the power buttons' red), aspect_ratio
+#   entity, color (default: the power buttons' red), aspect_ratio, size
+#   (icon, default 75%), area (grid-area in a layout-card grid)
 {%- set on = namespace(blur='2px', size='1px') %}
 {%- macro outline(color) -%}
 drop-shadow({{ on.size }} {{ on.size }} {{ on.blur }} {{ color }}) drop-shadow({{ on.size }} -{{ on.size }} {{ on.blur }} {{ color }}) drop-shadow(-{{ on.size }} {{ on.size }} {{ on.blur }} {{ color }}) drop-shadow(-{{ on.size }} -{{ on.size }} {{ on.blur }} {{ color }})
@@ -12,9 +13,13 @@ drop-shadow({{ on.size }} {{ on.size }} {{ on.blur }} {{ color }}) drop-shadow({
 type: custom:button-card
 color: var(--primary-background-color)
 aspect_ratio: {{ aspect_ratio | default('1/1') }}
+{%- if area is defined %}
+view_layout:
+  grid-area: {{ area }}
+{%- endif %}
 entity: {{ entity }}
 show_icon: true
-size: 75%
+size: {{ size | default('75%') }}
 show_state: false
 show_name: false
 show_label: false
