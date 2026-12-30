@@ -74,3 +74,15 @@ template:
         availability: "{{ has_value('sensor.frigate_installed_version') and has_value('sensor.frigate_latest_version') }}"
         install:
           - action: shell_command.frigate_update
+
+  - update:
+      - name: Frigate server OS
+        unique_id: 466e4a66-e936-400e-b19a-b7dd80b851c6
+        installed_version: "{{ 'current' }}"
+        latest_version: >-
+          {% set n = states('sensor.frigate_server_pending_updates') | int(0) %}
+          {{ 'current' if n == 0 else n ~ ' pending' }}
+        in_progress: "{{ is_state('binary_sensor.frigate_server_update_running', 'on') }}"
+        availability: "{{ has_value('sensor.frigate_server_pending_updates') }}"
+        install:
+          - action: shell_command.server_upgrade
